@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import Cta from '../../components/Cta.astro';
+import { PROYECTOS } from '../../data/proyectos';
+---
+<Base titulo="Proyectos" descripcion="Obras de remodelación, construcción y adecuación en Bogotá, Cajicá, Villavicencio e Ibagué, con fotos de antes y después.">
+  <section class="proy-enc">
+    <div class="cont">
+      <h1>Obras entregadas.</h1>
+      <p>Cada proyecto con su alcance, sus fotos de antes y después y, cuando lo tenemos, su recorrido.</p>
+    </div>
+  </section>
+  <section class="sec" style={{ paddingTop: 0 }}>
+    <div class="cont">
+      <div class="lista-proy">
+        {PROYECTOS.map((p) => (
+          <a class="proy" href={`/proyectos/${p.slug}`}>
+            <div class="proy__img"><img src={p.despues} alt="" loading="lazy" decoding="async" /></div>
+            <div class="proy__meta"><span>{p.ciudad}</span><span>{p.tipo}</span></div>
+            <h3>{p.titulo}</h3>
+            {p.ejemplo && <span class="etiqueta-ej" style={{ marginTop: '10px' }}>Proyecto de ejemplo</span>}
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+  <Cta />
+</Base>

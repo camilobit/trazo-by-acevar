@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ingenieria.acevargroup.com/sitemap-index.xml

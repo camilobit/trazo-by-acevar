@@ -1,0 +1,70 @@
+---
+// Plantilla común de todas las páginas: <head>, cabecera, pie y SEO.
+import '../styles/global.css';
+import Cabecera from '../components/Cabecera.astro';
+import Pie from '../components/Pie.astro';
+import Icono from '../components/Icono.astro';
+import { SITIO, CIUDADES, enlaceWhatsapp } from '../data/sitio';
+
+interface Props {
+  titulo?: string;
+  descripcion?: string;
+  imagen?: string;
+}
+const { titulo, descripcion = SITIO.descripcion, imagen = '/og.png' } = Astro.props;
+const tituloFinal = titulo ? `${titulo} | ${SITIO.nombre}` : `${SITIO.nombre} | Obra clara, metro a metro`;
+const base = Astro.site ?? new URL('https://ingenieria.acevargroup.com');
+const canonica = new URL(Astro.url.pathname, base).href;
+const imagenAbs = new URL(imagen, base).href;
+
+// Datos estructurados para Google (negocio local de construcción).
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'GeneralContractor',
+  name: SITIO.nombre,
+  description: SITIO.descripcion,
+  url: base.href,
+  image: imagenAbs,
+  parentOrganization: { '@type': 'Organization', name: SITIO.matriz, url: SITIO.urlMatriz },
+  areaServed: CIUDADES.map((c) => ({ '@type': 'City', name: c })),
+  ...(SITIO.whatsapp ? { telephone: `+${SITIO.whatsapp}` } : {}),
+  ...(SITIO.email ? { email: SITIO.email } : {}),
+};
+---
+<!doctype html>
+<html lang="es-CO">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloFinal}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={canonica} />
+    <meta name="theme-color" content="#0F172A" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:site_name" content={SITIO.nombre} />
+    <meta property="og:title" content={tituloFinal} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:image" content={imagenAbs} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,500..800&family=Inter:wght@400;500;600;700&display=swap" />
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <Cabecera />
+    <main id="contenido">
+      <slot />
+    </main>
+    <Pie />
+    {SITIO.whatsapp && (
+      <a class="wa" href={enlaceWhatsapp()} aria-label="Escríbenos por WhatsApp" target="_blank" rel="noopener noreferrer">
+        <Icono nombre="whatsapp" tam={28} />
+      </a>
+    )}
+  </body>
+</html>

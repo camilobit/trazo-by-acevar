@@ -1,0 +1,23 @@
+---
+import Icono from './Icono.astro';
+import { CIUDADES, SITIO, enlaceWhatsapp } from '../data/sitio';
+interface Props { titulo?: string; texto?: string }
+const {
+  titulo = 'Primero medimos. Después cotizamos.',
+  texto = `Agenda una visita técnica en ${CIUDADES.slice(0, -1).join(', ')} o ${CIUDADES.at(-1)}. Sales con el metraje de tu obra y la forma en que se cobraría cada actividad.`,
+} = Astro.props;
+---
+<section class="cta">
+  <div class="cont cta__in">
+    <h2>{titulo}</h2>
+    <div>
+      <p>{texto}</p>
+      <div class="cta__acc">
+        <a class="btn btn--flexo" href="/contacto">Agendar visita técnica</a>
+        {SITIO.whatsapp && (
+          <a class="btn btn--claro" href={enlaceWhatsapp()} target="_blank" rel="noopener noreferrer"><Icono nombre="whatsapp" /> WhatsApp</a>
+        )}
+      </div>
+    </div>
+  </div>
+</section>

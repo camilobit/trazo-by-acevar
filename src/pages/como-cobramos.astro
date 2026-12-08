@@ -1,0 +1,91 @@
+---
+import Base from '../layouts/Base.astro';
+import TablaCuenta from '../components/TablaCuenta.astro';
+import Calculadora from '../components/Calculadora.astro';
+import Cta from '../components/Cta.astro';
+import { MAQUETA } from '../data/maqueta';
+import { PREGUNTAS } from '../data/servicios';
+import { num2 } from '../data/formato';
+
+const bano = MAQUETA.espacios.find((e) => e.id === 'bano')!;
+---
+<Base titulo="Cómo cobramos" descripcion="Cobramos por cantidad real medida: metros cuadrados, metros lineales o unidades. Mira un ejemplo de presupuesto desglosado y calcula la mano de obra de tu obra.">
+  <section class="proy-enc">
+    <div class="cont">
+      <h1>Cobramos lo que se mide. Nada más.</h1>
+      <p>Cada actividad tiene una unidad (m², metro lineal o unidad), una cantidad medida en sitio y un valor unitario. El total es la suma de esas multiplicaciones, sin rubros escondidos.</p>
+    </div>
+  </section>
+
+  <section class="sec" style={{ paddingTop: 0 }} aria-labelledby="t-mod">
+    <div class="cont">
+      <h2 id="t-mod" class="sr">Modalidades de contratación</h2>
+      <div class="modalidades">
+        <div class="modalidad">
+          <span class="modalidad__letra" aria-hidden="true">A</span>
+          <h3>Solo mano de obra</h3>
+          <p>Tú compras los materiales y nosotros ejecutamos. Cobramos por cantidad realmente ejecutada.</p>
+          <ul>
+            <li>Lista de compras con cantidades exactas y desperdicio normal</li>
+            <li>Compras donde quieras y al precio que consigas</li>
+            <li>Ideal si quieres control total del gasto</li>
+          </ul>
+        </div>
+        <div class="modalidad">
+          <span class="modalidad__letra" aria-hidden="true">B</span>
+          <h3>Obra completa</h3>
+          <p>Nosotros ponemos mano de obra y materiales. El presupuesto separa ambas cosas línea por línea.</p>
+          <ul>
+            <li>Materiales con su referencia, cantidad y precio</li>
+            <li>Mano de obra con su valor unitario</li>
+            <li>Ideal si no tienes tiempo de comprar ni coordinar</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec--blanca" aria-labelledby="t-ej">
+    <div class="cont">
+      <div class="enc">
+        <h2 id="t-ej">Así se ve un presupuesto nuestro.</h2>
+        <p>Ejemplo: un baño de {num2(bano.w)} × {num2(bano.h)} m. Valores unitarios de ejemplo.</p>
+      </div>
+      <div class="ejemplo-cuenta">
+        <div class="cuenta-marco"><TablaCuenta lineas={bano.lineas} /></div>
+        <aside>
+          <h3>Cómo leerlo</h3>
+          <p>La <b>cantidad</b> sale del metraje: el piso es largo por ancho; los muros, perímetro por altura, descontando puertas y ventanas.</p>
+          <p>El <b>valor unitario</b> es lo que cuesta la mano de obra de una unidad de esa actividad.</p>
+          <p>El <b>total</b> es la multiplicación. Si al final se ejecuta menos, pagas menos.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="t-calc">
+    <div class="cont">
+      <div class="enc">
+        <h2 id="t-calc">Haz tu propio cálculo.</h2>
+        <p>Elige una actividad y escribe la cantidad. Te mostramos la mano de obra con un valor de ejemplo y lo que tendrías que comprar.</p>
+      </div>
+      <Calculadora />
+    </div>
+  </section>
+
+  <section class="sec sec--blanca" aria-labelledby="t-faq">
+    <div class="cont" style={{ maxWidth: '960px' }}>
+      <h2 id="t-faq" style={{ fontSize: 'var(--t-3xl)', fontStretch: '74%', fontWeight: 800, marginBottom: '40px' }}>Preguntas frecuentes</h2>
+      <div class="preguntas">
+        {PREGUNTAS.map((q) => (
+          <details>
+            <summary>{q.p}</summary>
+            <p>{q.r}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Cta />
+</Base>

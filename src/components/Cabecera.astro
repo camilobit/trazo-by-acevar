@@ -1,0 +1,28 @@
+---
+import Sello from './Sello.astro';
+import Icono from './Icono.astro';
+import { NAV, SITIO } from '../data/sitio';
+
+const actual = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const activo = (href: string) => actual === href || actual.startsWith(href + '/');
+---
+<header class="cab">
+  <div class="cont cab__in">
+    <a href="/" class="marca" aria-label={`${SITIO.nombre}, inicio`}>
+      <Sello />
+      <span class="marca__txt"><b>{SITIO.nombre}</b><span>Parte de {SITIO.matriz}</span></span>
+    </a>
+    <button type="button" class="cab__menu" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav" data-menu>
+      <Icono nombre="menu" tam={26} />
+    </button>
+    <nav id="nav" class="nav" aria-label="Principal" data-abierto="false">
+      {NAV.map((n) => (
+        <a href={n.href} aria-current={activo(n.href) ? 'page' : undefined}>{n.texto}</a>
+      ))}
+      <a href="/contacto" class="btn btn--tinta">Agendar visita técnica</a>
+    </nav>
+  </div>
+</header>
+<script>
+  import '../scripts/menu.ts';
+</script>

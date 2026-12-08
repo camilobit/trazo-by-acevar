@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+<defs><pattern id="b" width="120" height="60" patternUnits="userSpaceOnUse"><rect width="120" height="60" fill="#E6E1D6"/><path d="M0 0H120M0 0V60" stroke="#CFC8BA" stroke-width="3"/></pattern></defs>
+<rect width="1600" height="900" fill="#F4F3EF"/>
+<polygon points="0,900 420,560 1180,560 1600,900" fill="url(#b)"/>
+<polygon points="0,0 420,200 420,560 0,900" fill="#ECEBE6"/><polygon points="1600,0 1180,200 1180,560 1600,900" fill="#E7E6E0"/>
+<rect x="420" y="200" width="760" height="360" fill="#FAFAF8"/>
+<rect x="640" y="250" width="320" height="200" fill="#CFE3EE" stroke="#2B3440" stroke-width="8"/>
+<rect x="470" y="430" width="300" height="110" rx="10" fill="#1F2A3A"/><rect x="1000" y="380" width="120" height="180" fill="#C79A5B"/>
+<rect x="0" y="548" width="1600" height="0" />
+<text x="1540" y="840" text-anchor="end" font-family="Inter, sans-serif" font-size="34" font-weight="600" fill="#3F433D">Foto de ejemplo (después). Reemplázala por la real</text>
+</svg>

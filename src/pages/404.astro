@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base titulo="Página no encontrada">
+  <section class="sec">
+    <div class="cont enc--solo">
+      <h1 style={{ fontSize: 'var(--t-4xl)', fontStretch: '72%', fontWeight: 800, lineHeight: 0.92 }}>Esta página no está en el plano.</h1>
+      <p style={{ fontSize: 'var(--t-l)', color: 'var(--obra)' }}>Puede que el enlace haya cambiado. Vuelve al inicio o mira nuestros proyectos.</p>
+      <div style={{ marginTop: '28px', display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+        <a class="btn btn--tinta" href="/">Ir al inicio</a>
+        <a class="btn btn--linea" href="/proyectos">Ver proyectos</a>
+      </div>
+    </div>
+  </section>
+</Base>

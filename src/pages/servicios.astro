@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import Cta from '../components/Cta.astro';
+import { SERVICIOS, METODO } from '../data/servicios';
+---
+<Base titulo="Servicios" descripcion="Cotización y análisis de presupuesto, remodelación, construcción, solo mano de obra y supervisión de obra en Bogotá, Cajicá, Villavicencio e Ibagué.">
+  <section class="proy-enc">
+    <div class="cont">
+      <h1>Servicios de ingeniería y obra.</h1>
+      <p>Desde revisar una cotización que te pasaron hasta construir y entregar. En todos los casos partimos del metraje real del espacio.</p>
+    </div>
+  </section>
+
+  <section class="sec" style={{ paddingTop: 0 }}>
+    <div class="cont">
+      <div class="servicios">
+        {SERVICIOS.map((s) => (
+          <article class="servicio" id={s.id}>
+            <h2 style={{ fontSize: 'var(--t-xl)', fontStretch: '80%', lineHeight: 1.05 }}>{s.t}</h2>
+            <p>{s.d}</p>
+            <ul>{s.recibes.map((r) => <li>{r}</li>)}</ul>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec--concreto" aria-labelledby="t-met">
+    <div class="cont">
+      <div class="enc">
+        <h2 id="t-met">El mismo método para cualquier tamaño de obra.</h2>
+        <p>Un baño o una casa completa pasan por los mismos cinco pasos.</p>
+      </div>
+      <ol class="metodo">
+        {METODO.map((m, i) => (
+          <li>
+            <span class="metodo__n" aria-hidden="true">{i + 1}</span>
+            <h3>{m.t}</h3>
+            <p>{m.d}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <Cta />
+</Base>

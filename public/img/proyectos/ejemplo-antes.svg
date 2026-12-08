@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+<defs><pattern id="h" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="22" stroke="#8A8E86" stroke-width="2" opacity=".35"/></pattern></defs>
+<rect width="1600" height="900" fill="#B9BBB4"/>
+<polygon points="0,900 420,560 1180,560 1600,900" fill="#9EA19A"/>
+<polygon points="0,0 420,200 420,560 0,900" fill="#A9ACA5"/><polygon points="1600,0 1180,200 1180,560 1600,900" fill="#A4A7A0"/>
+<rect x="420" y="200" width="760" height="360" fill="#C4C6BF"/><rect x="420" y="200" width="760" height="360" fill="url(#h)"/>
+<rect x="640" y="250" width="320" height="200" fill="#D9DBD4" stroke="#7D817A" stroke-width="6"/>
+<rect x="560" y="640" width="180" height="70" fill="#8A8E86"/><rect x="900" y="700" width="120" height="50" fill="#80847D"/>
+<text x="60" y="840" text-anchor="start" font-family="Inter, sans-serif" font-size="34" font-weight="600" fill="#3F433D">Foto de ejemplo (antes). Reemplázala por la real</text>
+</svg>

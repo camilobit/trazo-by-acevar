@@ -1,0 +1,71 @@
+---
+import Base from '../layouts/Base.astro';
+import Cta from '../components/Cta.astro';
+import { SITIO, COMPROMISOS, COMPROMISOS_EXTRA, CIUDADES } from '../data/sitio';
+import { EQUIPO, OFICIOS } from '../data/equipo';
+
+const iniciales = (n: string) => n.split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
+const compromisos = [...COMPROMISOS, ...COMPROMISOS_EXTRA];
+---
+<Base titulo="Nosotros" descripcion={`${SITIO.nombre} es la línea de ingeniería y obra de ${SITIO.matriz}: cumplimiento, responsabilidad y transparencia en cada obra.`}>
+  <section class="proy-enc">
+    <div class="cont">
+      <h1>Ingeniería con las cuentas a la vista.</h1>
+      <p>
+        {SITIO.nombre} es la línea de ingeniería y obra de <a class="enlace" href={SITIO.urlMatriz}>{SITIO.matriz}</a>.
+        Ayudamos a las personas a terminar su obra sin sobrecostos sorpresa: optimizamos la inversión, medimos cantidades reales y cobramos solo lo ejecutado.
+      </p>
+    </div>
+  </section>
+
+  <section class="sec" style={{ paddingTop: 0 }} aria-labelledby="t-eq">
+    <div class="cont">
+      <h2 id="t-eq" class="sr">Equipo</h2>
+      <div class="equipo">
+        {EQUIPO.map((p) => (
+          <article class="persona">
+            <div class="persona__foto">
+              {p.foto ? <img src={p.foto} alt={`Foto de ${p.nombre}`} loading="lazy" /> : <span aria-hidden="true">{iniciales(p.nombre)}</span>}
+            </div>
+            <div>
+              <h3>{p.nombre}</h3>
+              <p class="persona__rol">{p.rol}</p>
+              <p class="d">{p.descripcion}</p>
+              {p.matricula && (
+                <p class="persona__mat">Matrícula profesional {p.matricula}. <a class="enlace" href="https://www.copnia.gov.co/" target="_blank" rel="noopener noreferrer">Verificar en el COPNIA</a></p>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+      <p class="oficios">Según la obra y la ciudad se suman oficios de confianza: <b>{OFICIOS.join(', ').toLowerCase()}</b>.</p>
+    </div>
+  </section>
+
+  <section class="sec sec--blanca" aria-labelledby="t-comp">
+    <div class="cont">
+      <div class="enc">
+        <h2 id="t-comp">Cumplimiento, responsabilidad y transparencia.</h2>
+        <p>No son palabras de cartelera: cada una se traduce en una regla de trabajo que puedes comprobar en tu obra.</p>
+      </div>
+      <div class="compromisos">
+        {compromisos.map((c) => <div class="compromiso"><h3>{c.t}</h3><p>{c.d}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="t-grupo">
+    <div class="cont enc" style={{ marginBottom: 0 }}>
+      <h2 id="t-grupo">Parte de {SITIO.matriz}.</h2>
+      <div>
+        <p>
+          {SITIO.matriz} también desarrolla software de gestión para bares, parqueaderos y canchas deportivas.
+          La misma forma de trabajar, con orden y control, aplicada a la obra.
+        </p>
+        <p style={{ marginTop: '20px' }}><a class="enlace" href={SITIO.urlMatriz}>Conocer {SITIO.matriz}</a></p>
+      </div>
+    </div>
+  </section>
+
+  <Cta titulo="Hablemos de tu obra." texto={`Trabajamos en ${CIUDADES.join(', ')}. Cuéntanos qué quieres hacer y agendamos la visita.`} />
+</Base>

@@ -1,0 +1,12 @@
+---
+// Sello de marca: hermano del sello de ACEVAR GROUP (cuadro tinta + inicial),
+// con la cinta métrica amarilla como firma de la línea de ingeniería.
+interface Props { tam?: number }
+const { tam = 38 } = Astro.props;
+---
+<svg class="marca__sello" width={tam} height={tam} viewBox="0 0 64 64" aria-hidden="true">
+  <rect width="64" height="64" rx="8" fill="#0F172A" />
+  <path d="M19 44 30.2 14h3.6L45 44h-6.4l-2.4-6.8H27.8L25.4 44H19Zm10.6-12h4.8L32 24.6 29.6 32Z" fill="#fff" />
+  <rect x="0" y="50" width="64" height="14" fill="#F2B705" />
+  <path d="M8 50v6M16 50v4M24 50v6M32 50v4M40 50v6M48 50v4M56 50v6" stroke="#0F172A" stroke-width="1.5" />
+</svg>

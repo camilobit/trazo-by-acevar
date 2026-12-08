@@ -1,0 +1,68 @@
+---
+// Plano interactivo de un apartamento de ejemplo.
+// Al elegir un espacio se ven sus cantidades y la mano de obra (valores de ejemplo).
+import TablaCuenta from './TablaCuenta.astro';
+import { MAQUETA } from '../data/maqueta';
+import { num2 } from '../data/formato';
+
+const E = 60; // px por metro
+const W = MAQUETA.ancho * E, H = MAQUETA.alto * E;
+const inicial = MAQUETA.espacios[0];
+const areaTotal = MAQUETA.espacios.reduce((s, e) => s + e.area, 0);
+---
+<div class="maqueta" data-maqueta data-vista="plano" data-datos={JSON.stringify(MAQUETA.espacios)}>
+  <div>
+    <div class="maqueta__lienzo">
+      <svg class="maqueta__svg" viewBox={`-56 -52 ${W + 80} ${H + 76}`} role="group" aria-label={`Plano de un apartamento de ejemplo de ${num2(areaTotal)} metros cuadrados. Elige un espacio para ver sus cantidades.`}>
+        {MAQUETA.espacios.map((e) => (
+          <rect
+            class="esp"
+            x={e.x * E} y={e.y * E} width={e.w * E} height={e.h * E}
+            data-id={e.id}
+            role="button"
+            tabindex="0"
+            aria-label={`${e.nombre}, ${num2(e.area)} metros cuadrados`}
+            aria-pressed={e.id === inicial.id ? 'true' : 'false'}
+          />
+        ))}
+        {MAQUETA.espacios.map((e) => (
+          <rect class="div" x={e.x * E} y={e.y * E} width={e.w * E} height={e.h * E} fill="none" />
+        ))}
+        <rect class="muros" x="0" y="0" width={W} height={H} />
+        {MAQUETA.espacios.map((e) => (
+          <g>
+            <text class="lbl" x={(e.x + e.w / 2) * E} y={(e.y + e.h / 2) * E - 2} text-anchor="middle">{e.nombre}</text>
+            <text class="lbl-a" x={(e.x + e.w / 2) * E} y={(e.y + e.h / 2) * E + 17} text-anchor="middle">{num2(e.area)} m²</text>
+          </g>
+        ))}
+        <g>
+          <line class="cota" x1="0" y1="-28" x2={W} y2="-28" />
+          <line class="cota" x1="0" y1="-38" x2="0" y2="-12" />
+          <line class="cota" x1={W} y1="-38" x2={W} y2="-12" />
+          <text class="cota-t" x={W / 2} y="-36" text-anchor="middle">{num2(MAQUETA.ancho)} m</text>
+          <line class="cota" x1="-28" y1="0" x2="-28" y2={H} />
+          <line class="cota" x1="-38" y1="0" x2="-12" y2="0" />
+          <line class="cota" x1="-38" y1={H} x2="-12" y2={H} />
+          <text class="cota-t" x="-36" y={H / 2} text-anchor="middle" transform={`rotate(-90 -36 ${H / 2})`}>{num2(MAQUETA.alto)} m</text>
+        </g>
+      </svg>
+    </div>
+    <div class="maqueta__barra">
+      <span>Altura de muros: {num2(MAQUETA.altura)} m. Se descuentan puertas y ventanas.</span>
+      <div class="selector" role="group" aria-label="Vista">
+        <button type="button" data-vista-btn="plano" aria-pressed="true">Plano</button>
+        <button type="button" data-vista-btn="perspectiva" aria-pressed="false">Perspectiva</button>
+        <button type="button" data-todo aria-pressed="false">Todo el apartamento</button>
+      </div>
+    </div>
+  </div>
+  <div class="maqueta__panel" aria-live="polite" data-panel>
+    <h3>{inicial.nombre}</h3>
+    <p class="sub">{num2(inicial.w)} × {num2(inicial.h)} m, {num2(inicial.area)} m² de piso</p>
+    <TablaCuenta lineas={inicial.lineas} compacta />
+    <p class="maqueta__nota">Valores unitarios de ejemplo para entender el cálculo. En tu obra, las cantidades salen del metraje en sitio.</p>
+  </div>
+</div>
+<script>
+  import '../scripts/maqueta.ts';
+</script>

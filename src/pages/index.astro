@@ -1,0 +1,147 @@
+---
+import Base from '../layouts/Base.astro';
+import PlanoHero from '../components/PlanoHero.astro';
+import Maqueta from '../components/Maqueta.astro';
+import AntesDespues from '../components/AntesDespues.astro';
+import Cta from '../components/Cta.astro';
+import { CIUDADES, COMPROMISOS, COMPROMISOS_EXTRA } from '../data/sitio';
+import { SERVICIOS, METODO } from '../data/servicios';
+import { PROYECTOS } from '../data/proyectos';
+import { EQUIPO, OFICIOS } from '../data/equipo';
+
+const destacado = PROYECTOS.find((p) => p.destacado) ?? PROYECTOS[0];
+const compromisos = [...COMPROMISOS, ...COMPROMISOS_EXTRA];
+const iniciales = (n: string) => n.split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
+---
+<Base>
+  <section class="hero">
+    <div class="cont hero__in">
+      <div>
+        <h1>Cada metro tiene un precio. Ninguno escondido.</h1>
+        <p class="hero__sub">
+          Medimos tu obra antes de cobrarla. Te entregamos cantidades reales, un presupuesto desglosado y la opción de comprar tú los materiales.
+        </p>
+        <div class="hero__acc">
+          <a class="btn btn--flexo" href="/contacto">Agendar visita técnica</a>
+          <a class="btn btn--linea" href="/como-cobramos">Ver cómo cobramos</a>
+        </div>
+        <p class="hero__ciudades">Obras en <b>{CIUDADES.join(', ').replace(/, ([^,]*)$/, ' e $1')}</b>.</p>
+      </div>
+      <PlanoHero />
+    </div>
+  </section>
+
+  <section class="sec sec--blanca" aria-labelledby="t-comp">
+    <div class="cont">
+      <div class="enc">
+        <h2 id="t-comp">Lo que firmamos, lo cumplimos.</h2>
+        <p>Una obra se descontrola por cobros que nadie explicó. Por eso trabajamos con reglas simples que el cliente puede verificar.</p>
+      </div>
+      <div class="compromisos">
+        {compromisos.map((c) => (
+          <div class="compromiso"><h3>{c.t}</h3><p>{c.d}</p></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec--tinta" aria-labelledby="t-maq">
+    <div class="cont">
+      <div class="enc">
+        <h2 id="t-maq">Toca un espacio y mira su cuenta.</h2>
+        <p>Así presentamos un presupuesto: cada espacio con sus metros, sus actividades y lo que cuesta la mano de obra de cada una.</p>
+      </div>
+      <Maqueta />
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="t-serv">
+    <div class="cont">
+      <div class="enc">
+        <h2 id="t-serv">Del presupuesto a la entrega.</h2>
+        <p>Puedes contratarnos para una parte o para toda la obra. Siempre con el mismo método de medición.</p>
+      </div>
+      <div class="servicios">
+        {SERVICIOS.map((s) => (
+          <article class="servicio">
+            <h3>{s.t}</h3>
+            <p>{s.d}</p>
+            <ul>{s.recibes.map((r) => <li>{r}</li>)}</ul>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec--concreto" aria-labelledby="t-met">
+    <div class="cont">
+      <div class="enc">
+        <h2 id="t-met">Cómo avanza una obra con nosotros.</h2>
+        <p>Cinco pasos. En cada uno sabes qué se hizo, cuánto se midió y cuánto se cobra.</p>
+      </div>
+      <ol class="metodo">
+        {METODO.map((m, i) => (
+          <li>
+            <span class="metodo__n" aria-hidden="true">{i + 1}</span>
+            <h3>{m.t}</h3>
+            <p>{m.d}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  {destacado && (
+    <section class="sec sec--blanca" aria-labelledby="t-proy">
+      <div class="cont">
+        <div class="enc">
+          <h2 id="t-proy">Antes y después.</h2>
+          <p>Desliza para comparar. Cada proyecto tiene su ficha con el alcance y, cuando está disponible, su recorrido.</p>
+        </div>
+        <div class="destacado">
+          <AntesDespues antes={destacado.antes} despues={destacado.despues} alt={destacado.titulo} />
+          <div>
+            {destacado.ejemplo && <span class="etiqueta-ej">Proyecto de ejemplo</span>}
+            <h3 style={{ marginTop: '12px' }}>{destacado.titulo} en {destacado.ciudad}</h3>
+            <p style={{ marginTop: '12px', color: 'var(--obra)' }}>{destacado.resumen}</p>
+            <dl class="ficha">
+              <dt>Tipo</dt><dd>{destacado.tipo}</dd>
+              {destacado.area && (<><dt>Área</dt><dd class="cifra">{destacado.area} m²</dd></>)}
+              {destacado.duracion && (<><dt>Duración</dt><dd>{destacado.duracion}</dd></>)}
+            </dl>
+            <div style={{ marginTop: '24px', display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
+              <a class="btn btn--tinta" href={`/proyectos/${destacado.slug}`}>Ver el proyecto</a>
+              <a class="btn btn--linea" href="/proyectos">Todos los proyectos</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="sec" aria-labelledby="t-eq">
+    <div class="cont">
+      <div class="enc">
+        <h2 id="t-eq">Quién responde por tu obra.</h2>
+        <p>Personas con nombre propio. El ingeniero que mide y presupuesta, y el maestro que está en la obra todos los días.</p>
+      </div>
+      <div class="equipo">
+        {EQUIPO.map((p) => (
+          <article class="persona">
+            <div class="persona__foto">
+              {p.foto ? <img src={p.foto} alt={`Foto de ${p.nombre}`} loading="lazy" /> : <span aria-hidden="true">{iniciales(p.nombre)}</span>}
+            </div>
+            <div>
+              <h3>{p.nombre}</h3>
+              <p class="persona__rol">{p.rol}</p>
+              <p class="d">{p.descripcion}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+      <p class="oficios">Según la obra y la ciudad se suman oficios de confianza: <b>{OFICIOS.join(', ').toLowerCase()}</b>.</p>
+    </div>
+  </section>
+
+  <Cta />
+</Base>

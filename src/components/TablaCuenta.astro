@@ -1,0 +1,40 @@
+---
+// Tabla de presupuesto: actividad, unidad, cantidad, valor unitario y total.
+import { pesos, cantidad } from '../data/formato';
+import type { Linea } from '../data/maqueta';
+
+interface Props { lineas: Linea[]; titulo?: string; compacta?: boolean }
+const { lineas, titulo, compacta = false } = Astro.props;
+const total = lineas.reduce((s, l) => s + l.total, 0);
+---
+<div class="cuenta-scroll">
+  <table class="cuenta">
+    {titulo && <caption>{titulo}</caption>}
+    <thead>
+      <tr>
+        <th scope="col">Actividad</th>
+        {!compacta && <th scope="col">Unidad</th>}
+        <th scope="col" class="n">Cantidad</th>
+        <th scope="col" class="n">Valor unitario</th>
+        <th scope="col" class="n">Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {lineas.map((l) => (
+        <tr>
+          <td>{l.nombre}</td>
+          {!compacta && <td>{l.unidad}</td>}
+          <td class="n">{cantidad(l.cantidad, l.unidad)}{compacta && ` ${l.unidad}`}</td>
+          <td class="n">{pesos(l.valor)}</td>
+          <td class="n">{pesos(l.total)}</td>
+        </tr>
+      ))}
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan={compacta ? 3 : 4}>Total mano de obra</td>
+        <td class="n">{pesos(total)}</td>
+      </tr>
+    </tfoot>
+  </table>
+</div>

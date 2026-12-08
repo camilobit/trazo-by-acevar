@@ -1,0 +1,48 @@
+---
+import Sello from './Sello.astro';
+import { NAV, SITIO, CIUDADES, enlaceWhatsapp } from '../data/sitio';
+const anio = new Date().getFullYear();
+---
+<footer class="pie">
+  <div class="cont">
+    <div class="pie__in">
+      <div>
+        <a href="/" class="marca" style={{ color: '#fff' }}>
+          <Sello tam={34} />
+          <span class="marca__txt"><b>{SITIO.nombre}</b></span>
+        </a>
+        <p style={{ marginTop: '16px', maxWidth: '30em' }}>
+          Consultoría, presupuesto y ejecución de obra. Medimos antes de cobrar.
+        </p>
+        <p class="pie__matriz">
+          Una empresa de <a href={SITIO.urlMatriz}>{SITIO.matriz}</a>
+        </p>
+      </div>
+      <div>
+        <b>Sitio</b>
+        <ul>
+          {NAV.map((n) => <li><a href={n.href}>{n.texto}</a></li>)}
+          <li><a href="/contacto">Contacto</a></li>
+        </ul>
+      </div>
+      <div>
+        <b>Dónde trabajamos</b>
+        <ul>{CIUDADES.map((c) => <li>{c}</li>)}</ul>
+      </div>
+      <div>
+        <b>Hablemos</b>
+        <ul>
+          {SITIO.whatsapp && <li><a href={enlaceWhatsapp()}>WhatsApp</a></li>}
+          {SITIO.email && <li><a href={`mailto:${SITIO.email}`}>{SITIO.email}</a></li>}
+          <li><a href="/contacto">Agendar visita técnica</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="pie__base">
+      <span>
+        © {anio} {SITIO.razonSocial || SITIO.nombre}{SITIO.nit ? `, NIT ${SITIO.nit}` : ''}
+      </span>
+      <a href="/privacidad">Tratamiento de datos personales</a>
+    </div>
+  </div>
+</footer>

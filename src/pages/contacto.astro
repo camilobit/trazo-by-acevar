@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import FormSolicitud from '../components/FormSolicitud.astro';
+import Icono from '../components/Icono.astro';
+import { SITIO, CIUDADES, enlaceWhatsapp } from '../data/sitio';
+---
+<Base titulo="Agendar visita técnica" descripcion="Agenda una visita técnica en Bogotá, Cajicá, Villavicencio o Ibagué. Medimos tu obra y te explicamos cómo se cobraría cada actividad.">
+  <section class="sec">
+    <div class="cont contacto">
+      <div>
+        <h1>Agenda la visita técnica.</h1>
+        <p style={{ marginTop: '20px', fontSize: 'var(--t-l)', color: 'var(--obra)' }}>
+          Vamos al sitio, medimos y escuchamos qué quieres hacer. Con eso armamos el presupuesto desglosado.
+        </p>
+        <div class="contacto__datos">
+          <p><b>Ciudades:</b> {CIUDADES.join(', ')}</p>
+          {SITIO.whatsapp && (
+            <p><a class="btn btn--linea" href={enlaceWhatsapp()} target="_blank" rel="noopener noreferrer"><Icono nombre="whatsapp" /> Escribir por WhatsApp</a></p>
+          )}
+          {SITIO.email && <p><b>Correo:</b> <a class="enlace" href={`mailto:${SITIO.email}`}>{SITIO.email}</a></p>}
+        </div>
+      </div>
+      <FormSolicitud />
+    </div>
+  </section>
+</Base>

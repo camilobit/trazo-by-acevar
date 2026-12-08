@@ -1,0 +1,18 @@
+---
+// Comparador antes / después. Se arrastra con el mouse, el dedo o las flechas del teclado.
+import Icono from './Icono.astro';
+interface Props { antes: string; despues: string; alt: string }
+const { antes, despues, alt } = Astro.props;
+---
+<div class="ad" data-ad style={{ '--pos': '50%' }}>
+  <img src={despues} alt={`${alt}, después de la obra`} loading="lazy" decoding="async" />
+  <img class="ad__antes" src={antes} alt={`${alt}, antes de la obra`} loading="lazy" decoding="async" />
+  <input class="ad__rango" type="range" min="0" max="100" value="50" aria-label="Comparar antes y después" />
+  <span class="ad__linea"></span>
+  <span class="ad__mango"><Icono nombre="flechas" tam={22} /></span>
+  <span class="ad__eti ad__eti--a">Antes</span>
+  <span class="ad__eti ad__eti--d">Después</span>
+</div>
+<script>
+  import '../scripts/antes-despues.ts';
+</script>

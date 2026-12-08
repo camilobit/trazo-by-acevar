@@ -1,0 +1,25 @@
+---
+// Plantilla base de política de tratamiento de datos (Ley 1581 de 2012).
+// Revísala con tu abogado y completa los datos del responsable.
+import Base from '../layouts/Base.astro';
+import { SITIO } from '../data/sitio';
+const responsable = SITIO.razonSocial || SITIO.nombre;
+---
+<Base titulo="Tratamiento de datos personales">
+  <section class="sec">
+    <div class="cont legal">
+      <h1>Política de tratamiento de datos personales</h1>
+      <p style={{ marginTop: '20px' }}>
+        {responsable}{SITIO.nit ? `, NIT ${SITIO.nit},` : ''} es responsable del tratamiento de los datos que recibe a través de este sitio, conforme a la Ley 1581 de 2012 y sus decretos reglamentarios.
+      </p>
+      <h2>Qué datos recogemos</h2>
+      <p>Nombre, número de celular, ciudad y la descripción de la obra que nos envías en el formulario o por WhatsApp.</p>
+      <h2>Para qué los usamos</h2>
+      <p>Para responder tu solicitud, agendar la visita técnica, enviarte el presupuesto y hacer seguimiento a la obra contratada. No vendemos ni cedemos tus datos a terceros.</p>
+      <h2>Tus derechos</h2>
+      <p>Puedes conocer, actualizar, rectificar y pedir la eliminación de tus datos, así como revocar la autorización, escribiéndonos{SITIO.email ? ` a ${SITIO.email}` : ''}. Respondemos dentro de los plazos de ley.</p>
+      <h2>Vigencia</h2>
+      <p>Conservamos los datos mientras dure la relación comercial y el tiempo que exijan las obligaciones legales.</p>
+    </div>
+  </section>
+</Base>

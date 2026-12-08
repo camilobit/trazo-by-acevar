@@ -1,0 +1,55 @@
+---
+// Formulario para agendar visita técnica.
+// Si configuras Supabase (PUBLIC_SUPABASE_URL y PUBLIC_SUPABASE_ANON_KEY) se guarda allí;
+// si no, abre WhatsApp con el mensaje ya armado.
+import { CIUDADES, SITIO } from '../data/sitio';
+import { SERVICIOS } from '../data/servicios';
+const env = import.meta.env;
+---
+<form
+  class="form"
+  data-form
+  data-supabase-url={(env.PUBLIC_SUPABASE_URL || '').trim()}
+  data-supabase-key={(env.PUBLIC_SUPABASE_ANON_KEY || '').trim()}
+  data-whatsapp={SITIO.whatsapp}
+  novalidate
+>
+  <div class="form__fila">
+    <div class="campo">
+      <label for="f-nombre">Nombre</label>
+      <input id="f-nombre" name="nombre" autocomplete="name" required maxlength="120" />
+    </div>
+    <div class="campo">
+      <label for="f-tel">Celular</label>
+      <input id="f-tel" name="telefono" type="tel" autocomplete="tel" inputmode="tel" required maxlength="20" />
+    </div>
+  </div>
+  <div class="form__fila">
+    <div class="campo">
+      <label for="f-ciudad">Ciudad</label>
+      <select id="f-ciudad" name="ciudad" required>
+        {CIUDADES.map((c) => <option value={c}>{c}</option>)}
+        <option value="Otra">Otra ciudad</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label for="f-servicio">Qué necesitas</label>
+      <select id="f-servicio" name="servicio">
+        {SERVICIOS.map((s) => <option value={s.t}>{s.t}</option>)}
+      </select>
+    </div>
+  </div>
+  <div class="campo">
+    <label for="f-msg">Cuéntanos de tu obra</label>
+    <textarea id="f-msg" name="mensaje" maxlength="2000" placeholder="Ej.: quiero cambiar el piso de la sala y el baño, unos 40 m² en total."></textarea>
+  </div>
+  <label class="form__legal">
+    <input type="checkbox" name="acepto" required />
+    <span>Autorizo el tratamiento de mis datos para responder esta solicitud, según la <a href="/privacidad" class="enlace">política de datos</a>.</span>
+  </label>
+  <div class="form__msg" data-msg hidden></div>
+  <button type="submit" class="btn btn--flexo">Solicitar visita técnica</button>
+</form>
+<script>
+  import '../scripts/formulario.ts';
+</script>

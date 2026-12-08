@@ -1,0 +1,40 @@
+---
+// Recorrido del proyecto.
+// - Si hay `splat`: muestra la portada y el visor 3D se descarga SOLO al pulsar el botón.
+// - Si hay `video`: reproductor que no descarga nada hasta que le den play.
+// - Si no hay ninguno: aviso de que el recorrido está en preparación.
+import Icono from './Icono.astro';
+interface Props {
+  titulo: string;
+  splat?: string;
+  video?: string;
+  poster?: string;
+  camara?: { posicion: number[]; mirar: number[]; arriba?: number[] };
+}
+const { titulo, splat, video, poster, camara } = Astro.props;
+---
+{splat ? (
+  <div class="recorrido" data-recorrido data-splat={splat} data-camara={camara ? JSON.stringify(camara) : ''}>
+    {poster && <img class="recorrido__poster" src={poster} alt="" loading="lazy" />}
+    <div class="recorrido__lienzo" data-lienzo></div>
+    <div class="recorrido__velo" data-velo>
+      <button type="button" class="btn btn--flexo" data-iniciar><Icono nombre="cubo" /> Recorrer en 3D</button>
+      <p>Arrastra para girar, rueda o pellizca para acercarte. El modelo pesa varios MB: en datos móviles puede tardar.</p>
+    </div>
+    <span class="recorrido__estado" data-estado hidden></span>
+  </div>
+) : video ? (
+  <div class="recorrido">
+    <video controls preload="none" playsinline poster={poster} aria-label={`Recorrido en video: ${titulo}`}>
+      <source src={video} type="video/mp4" />
+    </video>
+  </div>
+) : (
+  <div class="recorrido">
+    <div class="recorrido__vacio">El recorrido de este proyecto está en preparación.</div>
+  </div>
+)}
+<script>
+  // El script es mínimo; la librería 3D se importa dentro, solo al pulsar el botón.
+  import '../scripts/recorrido.ts';
+</script>
