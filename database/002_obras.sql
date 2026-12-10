@@ -16,6 +16,19 @@
 --              bitácora y archivos marcados como visibles para él.
 -- =====================================================================
 
+-- Verificación: este archivo necesita los SQL de ACEVAR GROUP ya ejecutados en esta base.
+do $$
+begin
+  if to_regprocedure('public.hoy()') is null
+     or to_regprocedure('public.es_admin()') is null
+     or to_regclass('public.admins') is null then
+    raise exception 'FALTAN_SQL_DEL_GROUP: ejecuta primero en esta base 001_alianzas.sql, 002_niveles.sql y 003_cierre_mensual.sql de ACEVAR GROUP (en ese orden) y luego este archivo.';
+  end if;
+  if to_regnamespace('obras') is not null then
+    raise exception 'OBRAS_YA_EXISTE: el esquema obras ya existe (quizá de un intento anterior a medias). Si aún no tiene datos reales, ejecuta: drop schema obras cascade;  y vuelve a correr este archivo.';
+  end if;
+end $$;
+
 create schema if not exists obras;
 grant usage on schema obras to anon, authenticated, service_role;
 create extension if not exists pgcrypto;
