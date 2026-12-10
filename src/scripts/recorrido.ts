@@ -45,3 +45,17 @@ document.querySelectorAll<HTMLElement>('[data-recorrido]').forEach((raiz) => {
     }
   });
 });
+
+// Videos de YouTube o Vimeo: el reproductor se carga solo al pulsar (no pesa al abrir la página).
+document.querySelectorAll<HTMLElement>('[data-embed]').forEach((raiz) => {
+  raiz.querySelector('[data-ver-video]')?.addEventListener('click', () => {
+    const f = document.createElement('iframe');
+    f.src = raiz.dataset.embed!;
+    f.title = 'Recorrido en video';
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0';
+    raiz.innerHTML = '';
+    raiz.appendChild(f);
+  });
+});

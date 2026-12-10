@@ -31,7 +31,8 @@ if (form) {
       try {
         const r = await fetch(`${supabaseUrl}/rest/v1/solicitudes`, {
           method: 'POST',
-          headers: { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+          // Esquema `obras` de la base compartida con ACEVAR GROUP.
+          headers: { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}`, 'Content-Type': 'application/json', 'Content-Profile': 'obras', Prefer: 'return=minimal' },
           body: JSON.stringify({
             nombre: d.nombre.trim().slice(0, 120), telefono: tel.slice(0, 20), ciudad: d.ciudad,
             servicio: d.servicio, mensaje: (d.mensaje || '').trim().slice(0, 2000), origen: location.pathname + location.search,

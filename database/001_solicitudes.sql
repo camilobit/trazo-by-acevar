@@ -1,3 +1,4 @@
+-- OBSOLETO: reemplazado por 002_obras.sql (tabla obras.solicitudes). Se conserva solo como referencia.
 -- Ingeniería ACEVAR: solicitudes de visita técnica desde el sitio.
 -- Ejecuta este archivo en Supabase > SQL Editor (proyecto nuevo o el que prefieras).
 -- El sitio solo puede INSERTAR solicitudes; nadie puede leerlas con la llave pública.

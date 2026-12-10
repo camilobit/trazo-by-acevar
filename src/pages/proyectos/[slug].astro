@@ -1,15 +1,18 @@
 ---
-// Página de cada proyecto. Astro genera una por cada elemento de PROYECTOS.
+// Página de cada proyecto. Astro genera una por cada proyecto del portafolio.
 import Base from '../../layouts/Base.astro';
 import AntesDespues from '../../components/AntesDespues.astro';
 import Recorrido from '../../components/Recorrido.astro';
 import Cta from '../../components/Cta.astro';
-import { PROYECTOS } from '../../data/proyectos';
+import { obtenerProyectos } from '../../data/portafolio';
 import { pesos } from '../../data/formato';
 
-export function getStaticPaths() {
-  return PROYECTOS.map((p) => ({ params: { slug: p.slug } }));
+export async function getStaticPaths() {
+  const lista = await obtenerProyectos();
+  return lista.map((p) => ({ params: { slug: p.slug } }));
 }
+
+const PROYECTOS = await obtenerProyectos();
 
 const { slug } = Astro.params;
 const p = PROYECTOS.find((x) => x.slug === slug)!;
@@ -19,7 +22,7 @@ const desviacion = p.presupuesto
 const difTxt = desviacion === null ? '' : `${desviacion > 0 ? '+' : ''}${desviacion.toFixed(1).replace('.', ',')} %`;
 const otros = PROYECTOS.filter((x) => x.slug !== p.slug).slice(0, 2);
 ---
-<Base titulo={`${p.titulo} en ${p.ciudad}`} descripcion={p.resumen} imagen={p.despues.endsWith('.svg') ? undefined : p.despues}>
+<Base titulo={`${p.titulo} en ${p.ciudad}`} descripcion={p.resumen} imagen={(() => { const i = p.portada || p.despues; return i && !i.endsWith('.svg') ? i : undefined; })()}>
   <section class="proy-enc">
     <div class="cont">
       <p class="migas"><a href="/proyectos">Proyectos</a> / {p.ciudad}</p>
@@ -32,8 +35,14 @@ const otros = PROYECTOS.filter((x) => x.slug !== p.slug).slice(0, 2);
   <section class="sec" style={{ paddingTop: 0 }}>
     <div class="cont proy-cuerpo">
       <div>
-        <h2>Antes y después</h2>
-        <AntesDespues antes={p.antes} despues={p.despues} alt={p.titulo} />
+        {p.antes && p.despues ? (
+          <>
+            <h2>Antes y después</h2>
+            <AntesDespues antes={p.antes} despues={p.despues} alt={p.titulo} />
+          </>
+        ) : p.portada && (
+          <img src={p.portada} alt={p.titulo} style={{ width: '100%', borderRadius: '4px' }} />
+        )}
 
         <h2>Recorrido</h2>
         <Recorrido titulo={p.titulo} splat={p.splat} video={p.video} poster={p.poster} camara={p.camara} />
@@ -88,7 +97,7 @@ const otros = PROYECTOS.filter((x) => x.slug !== p.slug).slice(0, 2);
         <div class="lista-proy">
           {otros.map((o) => (
             <a class="proy" href={`/proyectos/${o.slug}`}>
-              <div class="proy__img"><img src={o.despues} alt="" loading="lazy" decoding="async" /></div>
+              <div class="proy__img">{(o.portada || o.despues || o.antes) && <img src={o.portada || o.despues || o.antes} alt="" loading="lazy" decoding="async" />}</div>
               <div class="proy__meta"><span>{o.ciudad}</span><span>{o.tipo}</span></div>
               <h3>{o.titulo}</h3>
             </a>

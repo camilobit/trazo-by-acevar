@@ -6,10 +6,11 @@ import AntesDespues from '../components/AntesDespues.astro';
 import Cta from '../components/Cta.astro';
 import { CIUDADES, COMPROMISOS, COMPROMISOS_EXTRA } from '../data/sitio';
 import { SERVICIOS, METODO } from '../data/servicios';
-import { PROYECTOS } from '../data/proyectos';
+import { obtenerProyectos } from '../data/portafolio';
 import { EQUIPO, OFICIOS } from '../data/equipo';
 
-const destacado = PROYECTOS.find((p) => p.destacado) ?? PROYECTOS[0];
+const PROYECTOS = await obtenerProyectos();
+const destacado = PROYECTOS.find((p) => p.destacado && p.antes && p.despues) ?? PROYECTOS.find((p) => p.antes && p.despues);
 const compromisos = [...COMPROMISOS, ...COMPROMISOS_EXTRA];
 const iniciales = (n: string) => n.split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
 ---
@@ -99,7 +100,7 @@ const iniciales = (n: string) => n.split(/\s+/).map((p) => p[0]).slice(0, 2).joi
           <p>Desliza para comparar. Cada proyecto tiene su ficha con el alcance y, cuando está disponible, su recorrido.</p>
         </div>
         <div class="destacado">
-          <AntesDespues antes={destacado.antes} despues={destacado.despues} alt={destacado.titulo} />
+          <AntesDespues antes={destacado.antes ?? ''} despues={destacado.despues ?? ''} alt={destacado.titulo} />
           <div>
             {destacado.ejemplo && <span class="etiqueta-ej">Proyecto de ejemplo</span>}
             <h3 style={{ marginTop: '12px' }}>{destacado.titulo} en {destacado.ciudad}</h3>

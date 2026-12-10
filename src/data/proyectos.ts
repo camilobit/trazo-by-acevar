@@ -1,5 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 // PROYECTOS
+// PROYECTOS DE EJEMPLO. Cuando publiques proyectos desde el panel de obra
+// (pestaña "Sitio web"), el sitio usa esos y deja de mostrar estos.
 // Cada proyecto genera su propia página en /proyectos/<slug>.
 //
 // Cómo agregar uno real:
@@ -25,8 +27,9 @@ export type Proyecto = {
   duracion?: string;
   resumen: string;
   alcance: string[];
-  antes: string;
-  despues: string;
+  antes?: string;
+  despues?: string;
+  portada?: string;
   galeria?: { src: string; alt: string }[];
   video?: string;
   poster?: string;
