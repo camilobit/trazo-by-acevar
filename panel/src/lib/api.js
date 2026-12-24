@@ -109,7 +109,7 @@ export async function subirArchivo(proyectoId, file, { publico = false, ...datos
   }
   const bucket = publico ? 'publico' : 'obras';
   const ruta = rutaPara(proyectoId, final.name);
-  const { error } = await supabase.storage.from(bucket).upload(ruta, final, { contentType: final.type || undefined, upsert: false });
+  const { error } = await supabase.storage.from(bucket).upload(ruta, final, { contentType: final.type || 'application/octet-stream', upsert: false });
   lanzar(error);
   try {
     return await db.insertar('medios', { proyecto_id: proyectoId, tipo, bucket, ruta, publico, titulo: datos.titulo || file.name.replace(/\.\w+$/, ''), ...datos });
@@ -131,7 +131,7 @@ export async function cambiarPublico(m, publico) {
   if (origen === destino) return;
   const { data: blob, error: e1 } = await supabase.storage.from(origen).download(m.ruta);
   lanzar(e1);
-  const { error: e2 } = await supabase.storage.from(destino).upload(m.ruta, blob, { contentType: blob.type || undefined, upsert: true });
+  const { error: e2 } = await supabase.storage.from(destino).upload(m.ruta, blob, { contentType: blob.type || 'application/octet-stream', upsert: true });
   lanzar(e2);
   await db.actualizar('medios', m.id, { bucket: destino, publico });
   await supabase.storage.from(origen).remove([m.ruta]);
@@ -154,9 +154,9 @@ export async function enlacesDe(medios) {
   return res;
 }
 
-// "Publicar en el sitio": dispara una nueva compilación en Vercel.
+// "Publicar en el sitio": dispara una nueva compilación del sitio en Cloudflare Pages.
 export async function publicarSitio() {
   const hook = await rpc('deploy_hook');
-  if (!hook) throw new Error('Configura primero el Deploy Hook de Vercel en Ajustes.');
+  if (!hook) throw new Error('Configura primero el Deploy Hook de Cloudflare en Ajustes.');
   await fetch(hook, { method: 'POST', mode: 'no-cors' });
 }

@@ -1,5 +1,5 @@
--- Pruebas del control de obra. Ejecutar en una base con los SQL de ACEVAR GROUP
--- (001, 002, 003) y luego 002_obras.sql. Cada comprobación imprime OK o falla.
+-- Pruebas del control de obra. Ejecutar en una base con
+-- 01_base.sql y 02_obras.sql (antes de 03). Cada comprobación imprime OK o falla.
 \set ON_ERROR_STOP on
 create schema if not exists t;
 create or replace function t.ok(c boolean, msg text) returns void language plpgsql as $$
@@ -189,17 +189,17 @@ select t.ok((obras.portafolio() -> 0 -> 'presupuesto' ->> 'presupuestado')::nume
 
 -- 10. Ajustes privados ────────────────────────────────────────────
 reset role; select t.claims(:A); set role authenticated;
-update obras.ajustes set deploy_hook = 'https://api.vercel.com/v1/integrations/deploy/abc';
-select t.ok(obras.deploy_hook() like 'https://api.vercel.com/%', 'el admin lee el deploy hook');
+update obras.ajustes set deploy_hook = 'https://api.cloudflare.com/client/v4/pages/webhooks/deploy_hooks/abc';
+select t.ok(obras.deploy_hook() like 'https://api.cloudflare.com/%', 'el admin lee el deploy hook');
 reset role; select t.claims(:C); set role authenticated;
 select t.err($$select obras.deploy_hook()$$, 'NO_AUTORIZADO');
 select t.ok((select count(*) from obras.ajustes) = 0, 'el cliente no ve los ajustes');
 
--- 11. Convivencia con ACEVAR GROUP ───────────────────────────────
+-- 11. Administradores (01_base.sql) ─────────────────────────────
 reset role; select t.claims(:C); set role authenticated;
-select t.ok(public.es_admin() = false, 'public.es_admin() sigue funcionando para usuarios de obras');
+select t.ok(public.es_admin() = false, 'un cliente no es administrador');
+select t.err($$select * from public.admins$$, 'permission denied');
 select t.claims(:A);
-select t.ok(public.es_admin() = true, 'el mismo admin del Group es admin de obras');
+select t.ok(public.es_admin() = true, 'quien está en public.admins administra Trazo');
 reset role;
-select t.ok((select count(*) from obras.solicitudes) = 2, 'las solicitudes anteriores se migraron y las nuevas llegan a obras.solicitudes');
 \echo 'TODAS LAS PRUEBAS DE OBRAS PASARON'

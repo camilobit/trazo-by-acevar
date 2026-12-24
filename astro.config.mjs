@@ -4,7 +4,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://ingenieria.acevargroup.com',
+  site: 'https://trazo.acevargroup.com',
   integrations: [sitemap()],
   build: { inlineStylesheets: 'auto' },
   vite: {

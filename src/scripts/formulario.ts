@@ -19,6 +19,8 @@ if (form) {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    // Campo trampa: una persona no lo ve; un bot lo llena. Se finge éxito sin enviar nada.
+    if (d.sitio_web) { form.reset(); return mostrar('ok', 'Recibimos tu solicitud. Te escribimos al celular para acordar la visita.'); }
     const tel = (d.telefono || '').replace(/[^\d+]/g, '');
     if (!d.nombre?.trim()) return mostrar('error', 'Escribe tu nombre.');
     if (tel.replace(/\D/g, '').length < 7) return mostrar('error', 'Escribe un número de celular válido.');
@@ -38,7 +40,13 @@ if (form) {
             servicio: d.servicio, mensaje: (d.mensaje || '').trim().slice(0, 2000), origen: location.pathname + location.search,
           }),
         });
-        if (!r.ok) throw new Error(String(r.status));
+        if (!r.ok) {
+          const cuerpo = await r.json().catch(() => ({}));
+          if (/DEMASIADOS_INTENTOS/.test(String(cuerpo?.message || ''))) {
+            return mostrar('ok', 'Ya recibimos tu solicitud. Te escribimos pronto al celular.');
+          }
+          throw new Error(String(r.status));
+        }
         form.reset();
         mostrar('ok', 'Recibimos tu solicitud. Te escribimos al celular para acordar la visita.');
       } catch {

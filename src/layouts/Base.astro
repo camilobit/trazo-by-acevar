@@ -13,7 +13,7 @@ interface Props {
 }
 const { titulo, descripcion = SITIO.descripcion, imagen = '/og.png' } = Astro.props;
 const tituloFinal = titulo ? `${titulo} | ${SITIO.nombre}` : `${SITIO.nombre} | Obra clara, metro a metro`;
-const base = Astro.site ?? new URL('https://ingenieria.acevargroup.com');
+const base = Astro.site ?? new URL('https://trazo.acevargroup.com');
 const canonica = new URL(Astro.url.pathname, base).href;
 const imagenAbs = new URL(imagen, base).href;
 
@@ -52,7 +52,7 @@ const ld = {
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,500..800&family=Inter:wght@400;500;600;700&display=swap" />
-    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+    <script type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />
   </head>
   <body>
     <a class="saltar" href="#contenido">Saltar al contenido</a>

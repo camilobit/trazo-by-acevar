@@ -1,11 +1,7 @@
 -- =====================================================================
--- Ingeniería ACEVAR — control e interventoría de obra (esquema `obras`)
+-- Trazo by ACEVAR — 02 · Obras: control e interventoría (esquema `obras`)
 --
--- Vive en la MISMA base de datos que ACEVAR GROUP, en un esquema propio
--- para no chocar con las tablas del programa de aliados (public).
--- Reutiliza de ACEVAR GROUP:  public.admins, public.es_admin(), public.hoy().
---
--- Ejecutar DESPUÉS de los SQL de ACEVAR GROUP (001, 002, 003).
+-- Usa de 01_base.sql: public.admins, public.es_admin(), public.hoy().
 -- Luego: Supabase > Settings > API > Exposed schemas > agregar `obras`.
 --
 -- Roles:
@@ -16,13 +12,13 @@
 --              bitácora y archivos marcados como visibles para él.
 -- =====================================================================
 
--- Verificación: este archivo necesita los SQL de ACEVAR GROUP ya ejecutados en esta base.
+-- Verificación: este archivo necesita 01_base.sql.
 do $$
 begin
   if to_regprocedure('public.hoy()') is null
      or to_regprocedure('public.es_admin()') is null
      or to_regclass('public.admins') is null then
-    raise exception 'FALTAN_SQL_DEL_GROUP: ejecuta primero en esta base 001_alianzas.sql, 002_niveles.sql y 003_cierre_mensual.sql de ACEVAR GROUP (en ese orden) y luego este archivo.';
+    raise exception 'FALTA_01: ejecuta primero 01_base.sql en este proyecto.';
   end if;
   if to_regnamespace('obras') is not null then
     raise exception 'OBRAS_YA_EXISTE: el esquema obras ya existe (quizá de un intento anterior a medias). Si aún no tiene datos reales, ejecuta: drop schema obras cascade;  y vuelve a correr este archivo.';

@@ -111,7 +111,7 @@ function GastoForm({ form, setForm, d, onListo }) {
       if (archivo) {
         const ext = (archivo.name.match(/\.(\w{1,6})$/) || [, 'pdf'])[1];
         soporte = `${d.id}/soportes/${Date.now().toString(36)}-${slugify(archivo.name.replace(/\.\w+$/, '')) || 'soporte'}.${ext}`;
-        const { error: er } = await supabase.storage.from('obras').upload(soporte, archivo, { contentType: archivo.type || undefined });
+        const { error: er } = await supabase.storage.from('obras').upload(soporte, archivo, { contentType: archivo.type || 'application/octet-stream' });
         if (er) throw er;
       }
       const fila = { fecha: form.fecha, categoria: form.categoria, descripcion: form.descripcion.trim(), proveedor: form.proveedor.trim() || null, valor, item_id: form.item_id || null, soporte };

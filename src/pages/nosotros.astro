@@ -7,12 +7,12 @@ import { EQUIPO, OFICIOS } from '../data/equipo';
 const iniciales = (n: string) => n.split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
 const compromisos = [...COMPROMISOS, ...COMPROMISOS_EXTRA];
 ---
-<Base titulo="Nosotros" descripcion={`${SITIO.nombre} es la línea de ingeniería y obra de ${SITIO.matriz}: cumplimiento, responsabilidad y transparencia en cada obra.`}>
+<Base titulo="Nosotros" descripcion={`${SITIO.nombre} es la línea de obra y la plataforma de seguimiento de ${SITIO.matriz}: cumplimiento, responsabilidad y transparencia en cada obra.`}>
   <section class="proy-enc">
     <div class="cont">
       <h1>Ingeniería con las cuentas a la vista.</h1>
       <p>
-        {SITIO.nombre} es la línea de ingeniería y obra de <a class="enlace" href={SITIO.urlMatriz}>{SITIO.matriz}</a>.
+        {SITIO.nombre} es la línea de obra y la plataforma de seguimiento de <a class="enlace" href={SITIO.urlMatriz}>{SITIO.matriz}</a>.
         Ayudamos a las personas a terminar su obra sin sobrecostos sorpresa: optimizamos la inversión, medimos cantidades reales y cobramos solo lo ejecutado.
       </p>
     </div>

@@ -11,6 +11,8 @@ import Solicitudes from './pages/admin/Solicitudes.jsx';
 import Ajustes from './pages/admin/Ajustes.jsx';
 import Obra from './pages/obra/Obra.jsx';
 import Acta from './pages/obra/Acta.jsx';
+import AceptarInvitacion from './pages/AceptarInvitacion.jsx';
+import { invitacionPendiente } from './lib/invitacion.js';
 
 export default function App() {
   const ruta = useRuta();
@@ -26,7 +28,8 @@ export default function App() {
   }
   if (cargando) return <main className="centro"><Cargando /></main>;
   if (ruta === '/restablecer') return <Restablecer />;
-  if (!sesion) return <Entrar />;
+  if (!sesion) return <Entrar invitado={Boolean(invitacionPendiente())} />;
+  if (invitacionPendiente()) return <AceptarInvitacion />;
   if (error) {
     return (
       <main className="centro"><div className="caja-c">

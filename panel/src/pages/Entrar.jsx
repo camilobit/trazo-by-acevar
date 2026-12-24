@@ -14,8 +14,8 @@ const traducir = (m = '') => {
   return m || 'No se pudo completar la acción.';
 };
 
-export default function Entrar() {
-  const [modo, setModo] = useState('entrar'); // entrar | registro | olvido
+export default function Entrar({ invitado = false }) {
+  const [modo, setModo] = useState(invitado ? 'registro' : 'entrar'); // entrar | registro | olvido
   const [f, setF] = useState({ nombre: '', email: '', clave: '' });
   const [error, setError] = useState('');
   const [aviso, setAviso] = useState('');
@@ -65,8 +65,9 @@ export default function Entrar() {
         <form onSubmit={enviar} className="caja-c" noValidate>
           <p className="acceso-p__marca">{MARCA}</p>
           <h1>{titulos[modo]}</h1>
+          {invitado && modo !== 'registro' && <p className="nota">Te invitaron a seguir una obra. Entra o crea tu cuenta <b>con el mismo correo al que te llegó la invitación</b>.</p>}
           {modo === 'registro' && (
-            <p className="nota">Usa el mismo correo con el que te invitamos a tu obra. Así verás tu proyecto apenas entres.</p>
+            <p className="nota">Usa el mismo correo al que te llegó la invitación. Si te pedimos confirmar el correo, hazlo y vuelve a abrir el enlace de la invitación.</p>
           )}
           {modo === 'registro' && (
             <Campo etiqueta="Nombre"><input value={f.nombre} onChange={set('nombre')} autoComplete="name" required maxLength={120} /></Campo>

@@ -1,4 +1,4 @@
-/* Panel de obra · Ingeniería ACEVAR
+/* Panel de obra · Trazo by ACEVAR
    Misma identidad del sitio (tinta + amarillo flexómetro), pensada para trabajar a diario. */
 :root {
   --tinta: #0F172A; --tinta-2: #1B2538; --tinta-3: #2A3550;
@@ -382,3 +382,11 @@ input, select, textarea, button { font: inherit; color: inherit; }
   .acta__tabla tfoot td, .acta__est { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 @media (max-width: 640px) { .acta { padding: 20px 16px; } .acta__datos { grid-template-columns: 1fr 1fr; } }
+
+/* Invitaciones */
+.fila-b { display: flex; gap: 10px; flex-wrap: wrap; }
+.enlace-inv { display: grid; gap: 8px; padding: 12px; border: 1px dashed var(--linea-f); border-radius: var(--r); background: var(--flexo-c); }
+.enlace-inv code { word-break: break-all; font-size: 12.5px; background: var(--blanco); }
+.personas li.con-accion { grid-template-columns: auto 1fr auto auto auto; }
+.personas .b--mini { min-height: 32px; padding: 4px 10px; font-size: 13px; }
+@media (max-width: 520px) { .personas li.con-accion { grid-template-columns: auto 1fr auto; } .personas li.con-accion .b--mini { grid-column: 2 / 3; justify-self: start; } }

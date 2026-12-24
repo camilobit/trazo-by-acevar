@@ -15,7 +15,7 @@ export default function Ajustes() {
   async function guardar() {
     setMsg({ tipo: 'info', texto: '' });
     const v = hook.trim();
-    if (v && !/^https:\/\/api\.vercel\.com\//.test(v)) { setMsg({ tipo: 'error', texto: 'El Deploy Hook de Vercel empieza por https://api.vercel.com/' }); return; }
+    if (v && !/^https:\/\/api\.cloudflare\.com\/client\/v4\/pages\/webhooks\/deploy_hooks\//.test(v)) { setMsg({ tipo: 'error', texto: 'El Deploy Hook de Cloudflare empieza por https://api.cloudflare.com/client/v4/pages/webhooks/deploy_hooks/' }); return; }
     setOcupado(true);
     try { await db.actualizar('ajustes', 1, { deploy_hook: v || null, actualizado: new Date().toISOString() }); setMsg({ tipo: 'info', texto: 'Guardado.' }); }
     catch (e) { setMsg({ tipo: 'error', texto: e.message }); } finally { setOcupado(false); }
@@ -23,7 +23,7 @@ export default function Ajustes() {
 
   async function probar() {
     setMsg({ tipo: 'info', texto: '' });
-    try { await publicarSitio(); setMsg({ tipo: 'info', texto: 'Listo: Vercel está reconstruyendo el sitio. Los cambios se ven en 1 o 2 minutos.' }); }
+    try { await publicarSitio(); setMsg({ tipo: 'info', texto: 'Listo: Cloudflare está reconstruyendo el sitio. Los cambios se ven en 1 o 2 minutos.' }); }
     catch (e) { setMsg({ tipo: 'error', texto: e.message }); }
   }
 
@@ -34,11 +34,11 @@ export default function Ajustes() {
       <section className="tarjeta">
         <h2>Publicar en el sitio web</h2>
         <p className="nota">
-          El sitio se reconstruye con los proyectos marcados como públicos. En Vercel, abre el proyecto del sitio, ve a
-          Settings → Git → Deploy Hooks, crea uno llamado "Panel" para la rama principal y pega aquí la URL.
+          El sitio se reconstruye con los proyectos marcados como públicos. En Cloudflare, abre el proyecto del sitio
+          (Workers &amp; Pages), ve a Settings → Builds → Deploy hooks, crea uno llamado "Panel" para la rama principal y pega aquí la URL.
         </p>
-        <Campo etiqueta="Deploy Hook de Vercel" ayuda="Solo tú puedes ver esta dirección.">
-          <input value={hook} onChange={(e) => setHook(e.target.value)} placeholder="https://api.vercel.com/v1/integrations/deploy/…" />
+        <Campo etiqueta="Deploy Hook de Cloudflare" ayuda="Solo tú puedes ver esta dirección.">
+          <input value={hook} onChange={(e) => setHook(e.target.value)} placeholder="https://api.cloudflare.com/client/v4/pages/webhooks/deploy_hooks/…" />
         </Campo>
         <div className="acciones">
           <Boton tipo="tinta" onClick={guardar} cargando={ocupado}>Guardar</Boton>

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ingenieria.acevargroup.com/sitemap-index.xml
+Sitemap: https://trazo.acevargroup.com/sitemap-index.xml

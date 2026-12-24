@@ -6,8 +6,12 @@
 const env = import.meta.env;
 
 export const SITIO = {
-  nombre: 'Ingeniería ACEVAR',
+  nombre: 'Trazo by ACEVAR',
+  corto: 'Trazo',
+  firma: 'by ACEVAR',
   matriz: 'ACEVAR GROUP',
+  // Plataforma donde cada cliente ve su obra (panel). Vacío: no se muestra el enlace.
+  urlApp: (env.PUBLIC_URL_APP || '').trim(),
   urlMatriz: (env.PUBLIC_URL_GROUP || 'https://acevargroup.com').trim(),
   descripcion:
     'Consultoría, presupuesto y ejecución de obra en Bogotá, Cajicá, Villavicencio e Ibagué. Medimos antes de cobrar: pagas por la cantidad real, con cada valor a la vista.',

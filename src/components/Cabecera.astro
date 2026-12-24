@@ -10,7 +10,7 @@ const activo = (href: string) => actual === href || actual.startsWith(href + '/'
   <div class="cont cab__in">
     <a href="/" class="marca" aria-label={`${SITIO.nombre}, inicio`}>
       <Sello />
-      <span class="marca__txt"><b>{SITIO.nombre}</b><span>Parte de {SITIO.matriz}</span></span>
+      <span class="marca__txt"><b>{SITIO.corto}</b><span>{SITIO.firma}</span></span>
     </a>
     <button type="button" class="cab__menu" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav" data-menu>
       <Icono nombre="menu" tam={26} />
@@ -19,6 +19,7 @@ const activo = (href: string) => actual === href || actual.startsWith(href + '/'
       {NAV.map((n) => (
         <a href={n.href} aria-current={activo(n.href) ? 'page' : undefined}>{n.texto}</a>
       ))}
+      {SITIO.urlApp && <a href={SITIO.urlApp}>Ver mi obra</a>}
       <a href="/contacto" class="btn btn--tinta">Agendar visita técnica</a>
     </nav>
   </div>

@@ -1,8 +1,85 @@
-# Ingeniería ACEVAR
+# Trazo by ACEVAR
 
-Sitio de la línea de infraestructura de **ACEVAR GROUP**: consultoría, presupuesto y ejecución de obra.
-Hecho con **Astro**: genera páginas HTML estáticas (rápidas y buenas para Google) y solo envía JavaScript
-donde hay interacción (maqueta, calculadora, comparador antes/después, formulario y visor 3D).
+Obra clara, metro a metro. Dos aplicaciones en un mismo repositorio, con **su propia base de datos en Supabase** (no comparte nada con ACEVAR GROUP salvo el dominio):
+
+| Parte | Carpeta | Dirección | Qué es |
+|---|---|---|---|
+| Sitio público | raíz (Astro) | `trazo.acevargroup.com` | Servicios, cómo cobramos, proyectos, formulario de visita técnica |
+| Panel | `panel/` (React + Vite) | `app.trazo.acevargroup.com` | Presupuesto, avances, cortes, pagos, costos, bitácora y fotos. El cliente entra a ver su obra |
+
+Hosting: **Cloudflare Pages** (gratis). Base de datos y autenticación: **Supabase** (gratis al empezar). No necesita un servidor aparte: lo que corre en el servidor vive en la base (funciones y permisos por fila).
+
+> Plan gratis de Supabase: máximo **2 proyectos activos por cuenta** (ACEVAR GROUP + Trazo ya son 2), se **pausa tras 7 días sin uso** y no guarda respaldos descargables. Con clientes pagando, pasa Trazo a Pro (USD 25/mes).
+
+---
+
+## Despliegue paso a paso
+
+### 1. Supabase (proyecto nuevo, solo para Trazo)
+
+1. Crea el proyecto. Región: `East US (North Virginia)` si vas a vender en Estados Unidos; `South America (São Paulo)` si por ahora es solo Colombia. **La región no se cambia después.**
+2. **SQL Editor**: ejecuta, en este orden, cada archivo completo de `database/`:
+   `01_base.sql` → `02_obras.sql` → `03_seguridad.sql` → `04_publico.sql`.
+3. **Settings → API → Exposed schemas**: agrega `obras` y guarda.
+4. **Authentication → Sign In / Providers → Email**: encendidos **Confirm email** y **Secure email change**.
+5. **Authentication → URL Configuration**:
+   - Site URL: `https://app.trazo.acevargroup.com`
+   - Redirect URLs: `https://app.trazo.acevargroup.com/**` y `https://trazo.acevargroup.com/**`
+6. Copia de **Settings → API** la *Project URL* y la llave **anon / publishable**. La llave *service_role / secret* nunca va en el frontend ni en el repositorio.
+
+### 2. Cloudflare Pages: dos proyectos desde este repositorio
+
+En Cloudflare → **Workers & Pages → Create → Pages → Connect to Git**, elige el repositorio y crea **dos** proyectos:
+
+| | Sitio (`trazo`) | Panel (`trazo-app`) |
+|---|---|---|
+| Framework preset | Astro | Vite (o *None*) |
+| Root directory | *(vacío)* | `panel` |
+| Build command | `npm run build` | `npm run build` |
+| Build output | `dist` | `dist` |
+| Variables | las de `.env.example` + `NODE_VERSION=20` | las de `panel/.env.example` + `NODE_VERSION=20` |
+| Dominio (Custom domains) | `trazo.acevargroup.com` | `app.trazo.acevargroup.com` |
+
+Como el dominio `acevargroup.com` está en la misma cuenta de Cloudflare, al agregar el *custom domain* Cloudflare crea el registro DNS y el certificado solo.
+
+Los encabezados de seguridad viajan en `public/_headers` (sitio) y `panel/public/_headers` (panel). El panel es una SPA: Cloudflare Pages sirve `index.html` en cualquier ruta porque el proyecto no tiene `404.html`.
+
+### 3. Primer administrador
+
+1. Entra a `app.trazo.acevargroup.com` → **Crear cuenta** con tu correo → confirma el correo.
+2. Supabase → SQL Editor, con tu correo:
+   ```sql
+   insert into public.admins (user_id) select id from auth.users where email = 'tu@correo.com';
+   ```
+3. Vuelve a entrar al panel: verás el tablero de obras.
+
+### 4. Publicar proyectos en el sitio
+
+El sitio se compila con los proyectos marcados como públicos. Para que el panel pueda pedir una compilación nueva:
+
+1. Cloudflare → proyecto **trazo** (el sitio) → *Settings → Builds → Deploy hooks* → crea uno.
+2. Panel → **Ajustes** → pega la dirección (`https://api.cloudflare.com/client/v4/pages/webhooks/deploy_hooks/...`).
+3. En cada obra: **Sitio web** → "Mostrar en el sitio" → **Publicar en el sitio**. Tarda 1 o 2 minutos.
+
+### 5. Invitar a clientes y residentes
+
+En una obra → **Accesos** → *Crear enlace de invitación*. El enlace se muestra **una sola vez**: envíalo por WhatsApp a esa persona. Funciona una vez, solo con una cuenta de ese correo, y vence en 14 días.
+
+---
+
+## Seguridad: qué está resuelto y qué falta
+
+Resuelto: permisos por fila en todas las tablas, invitaciones por enlace de un solo uso, límites de archivos (50 MB; sin HTML ni SVG), residentes que no borran evidencia ajena, límite anti-spam del formulario, encabezados de seguridad (CSP, HSTS) y cifras públicas sin datos personales.
+
+Pendiente para la versión multiempresa de Trazo (antes de venderlo a otras constructoras):
+- Pagos y costos de obra con historial inmutable (hoy se pueden editar).
+- Verificación en dos pasos obligatoria para administradores.
+- El residente todavía ve los precios unitarios del presupuesto.
+- Aislamiento por empresa con pruebas automáticas, moneda y unidades por obra, inglés/español.
+
+## Pruebas de la base (desarrolladores)
+
+En un Postgres con un sustituto del esquema `auth` de Supabase: `01_base.sql`, `02_obras.sql`, `tests/obras.test.sql` (74 comprobaciones), luego `03_seguridad.sql`, `04_publico.sql` y `tests/seguridad.test.sql` (25).
 
 ---
 
@@ -118,26 +195,6 @@ Se genera a partir de un video normal de celular:
 
 ---
 
-## 4. Publicar en Vercel
-
-1. Sube esta carpeta a un repositorio nuevo en GitHub.
-2. En Vercel → *Add New Project* → elige el repositorio. Vercel detecta **Astro** solo.
-3. En *Environment Variables* agrega las de `.env.example` (`PUBLIC_WHATSAPP`, `PUBLIC_EMAIL`, etc.).
-4. *Deploy*. Cuando tengas dominio, agrégalo en *Settings → Domains* y cambia `site` en `astro.config.mjs`
-   (también la línea `Sitemap:` de `public/robots.txt`).
-
-Sugerencia de dominio: `ingenieria.acevargroup.com` (subdominio del grupo, gratis si ya tienes `acevargroup.com`).
-
-### Guardar las solicitudes en Supabase (opcional)
-
-Sin Supabase, el formulario abre WhatsApp con el mensaje armado. Para guardarlas:
-
-1. En Supabase → SQL Editor ejecuta `database/001_solicitudes.sql`.
-2. Agrega `PUBLIC_SUPABASE_URL` y `PUBLIC_SUPABASE_ANON_KEY` en Vercel y vuelve a desplegar.
-3. Las verás en *Table Editor → solicitudes*. La llave pública solo puede **crear** solicitudes, no leerlas.
-
----
-
 ## 5. Estructura
 
 ```
@@ -149,12 +206,12 @@ src/
   pages/       una ruta por archivo; proyectos/[slug].astro genera una página por proyecto
   styles/      global.css: todo el sistema visual
 public/        archivos tal cual: favicon, imagen para compartir (og.png), fotos
-database/      SQL de Supabase
+panel/         panel de obra (React + Vite): equipo, residentes y clientes
+database/      SQL de Supabase (en orden: 01, 02, 03, 04) y pruebas
 ```
 
-## 6. Pendientes recomendados (fase 2)
+## Pendientes recomendados
 
-- Portal del cliente: que cada cliente entre y vea el avance, la bitácora con fotos, las cantidades ejecutadas y los pagos.
 - Fotos reales del equipo y de las obras; testimonios con nombre y reseñas de Google Business.
 - Matrícula profesional, NIT y razón social visibles.
 - Revisar con un abogado la política de datos (`src/pages/privacidad.astro`).

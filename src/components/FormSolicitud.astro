@@ -47,6 +47,9 @@ const env = import.meta.env;
     <input type="checkbox" name="acepto" required />
     <span>Autorizo el tratamiento de mis datos para responder esta solicitud, según la <a href="/privacidad" class="enlace">política de datos</a>.</span>
   </label>
+  <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', overflow: 'hidden' }}>
+    <label>No llenar <input name="sitio_web" tabindex="-1" autocomplete="off" /></label>
+  </div>
   <div class="form__msg" data-msg hidden></div>
   <button type="submit" class="btn btn--flexo">Solicitar visita técnica</button>
 </form>

@@ -33,7 +33,7 @@ export default function Shell({ ruta, children }) {
         <button type="button" className="icono-b" onClick={() => setAbierto((v) => !v)} aria-label="Menú" aria-expanded={abierto}><Icon name={abierto ? 'cerrar' : 'menu'} size={22} /></button>
       </header>
       <aside className={`lat ${abierto ? 'lat--abierto' : ''}`}>
-        <Link to="/" className="marca-p lat__marca"><Sello /><span><b>{MARCA}</b><small>Panel de obra</small></span></Link>
+        <Link to="/" className="marca-p lat__marca"><Sello /><span><b>{MARCA}</b><small>by ACEVAR</small></span></Link>
         <nav aria-label="Panel">
           {items.map((it) => (
             <Link key={it.to} to={it.to} onClick={() => setAbierto(false)}
