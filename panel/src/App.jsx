@@ -68,7 +68,8 @@ export default function App() {
     const permitido = e && (!me.seccion || menuEmpresa(e).some((it) => it.to.endsWith(`/${me.seccion}`)));
     pagina = permitido && Comp ? <Comp key={`${e.id}-${me.seccion || ''}`} e={e} /> : <Redirigir a="/" />;
   } else if (ruta === '/obras') {
-    pagina = <MisObras />;
+    // "Mis obras" es la vista del cliente; quien no es cliente de ninguna obra va a su empresa.
+    pagina = obrasCliente.length || !contextos.length ? <MisObras /> : <Redirigir a="/" />;
   } else if (ruta === '/cuenta') {
     pagina = <Cuenta />;
   } else if (ruta === '/plataforma') {
