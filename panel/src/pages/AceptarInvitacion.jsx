@@ -18,7 +18,7 @@ export default function AceptarInvitacion() {
     intento.then(async (r) => {
       olvidarInvitacion(); intento = null;
       await refrescar();
-      navegar(`/obra/${r.proyecto_id}`, true);
+      navegar(r.proyecto_id ? `/obra/${r.proyecto_id}` : `/e/${r.empresa_id}`, true);
     }).catch((e) => { intento = null; if (vivo) setError(e.message); });
     return () => { vivo = false; };
   }, [refrescar]);
@@ -26,7 +26,7 @@ export default function AceptarInvitacion() {
   const descartar = () => { olvidarInvitacion(); navegar('/', true); window.location.reload(); };
   return (
     <main className="centro"><div className="caja-c">
-      <h1>Invitación a una obra</h1>
+      <h1>Invitación</h1>
       {!error ? <Cargando texto="Activando tu acceso…" /> : (
         <>
           <Aviso tipo="error">{error}</Aviso>

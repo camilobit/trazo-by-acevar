@@ -8,7 +8,7 @@ import Icon from '../../components/Icon.jsx';
 
 export default function Bitacora({ d, recargar }) {
   const { sesion } = useAuth();
-  const equipo = d.rol === 'admin' || d.rol === 'residente';
+  const equipo = d.permisos.campo;
   const [f, setF] = useState({ fecha: hoyISO(), titulo: '', texto: '', visible_cliente: true });
   const [fotos, setFotos] = useState([]);
   const [error, setError] = useState('');
@@ -34,7 +34,7 @@ export default function Bitacora({ d, recargar }) {
     } catch (e2) { setError(e2.message); } finally { setOcupado(false); }
   }
 
-  const puedeEditar = (b) => d.rol === 'admin' || (d.rol === 'residente' && b.autor === sesion.user.id);
+  const puedeEditar = (b) => d.permisos.editar || (d.permisos.campo && b.autor === sesion.user.id);
   async function borrar(b) {
     if (!(await confirmar(`¿Borrar el registro "${b.titulo}" y sus fotos?`, { boton: 'Borrar', peligro: true }))) return;
     try {
@@ -83,7 +83,7 @@ export default function Bitacora({ d, recargar }) {
                     <h3>{b.titulo}</h3>
                     <div className="acc-fila">
                       {!b.visible_cliente && equipo && <Insignia>Interno</Insignia>}
-                      {d.rol === 'admin' && <button type="button" className="icono-b" aria-label={b.visible_cliente ? 'Ocultar al cliente' : 'Mostrar al cliente'} title={b.visible_cliente ? 'Ocultar al cliente' : 'Mostrar al cliente'} onClick={() => alternarVisible(b)}><Icon name={b.visible_cliente ? 'ojo' : 'ojoNo'} size={16} /></button>}
+                      {d.permisos.editar && <button type="button" className="icono-b" aria-label={b.visible_cliente ? 'Ocultar al cliente' : 'Mostrar al cliente'} title={b.visible_cliente ? 'Ocultar al cliente' : 'Mostrar al cliente'} onClick={() => alternarVisible(b)}><Icon name={b.visible_cliente ? 'ojo' : 'ojoNo'} size={16} /></button>}
                       {puedeEditar(b) && <button type="button" className="icono-b" aria-label="Borrar registro" onClick={() => borrar(b)}><Icon name="borrar" size={16} /></button>}
                     </div>
                   </div>

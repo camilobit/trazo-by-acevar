@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { rpc, db } from '../../lib/api.js';
 import { Link } from '../../lib/router.jsx';
 import { Boton, Modal, Campo, Aviso, Vacio, Insignia, Dato, useConfirmar } from '../../components/UI.jsx';
-import { pesos, fecha, hoyISO, ESTADOS_CORTE } from '../../lib/formato.js';
+import { fecha, hoyISO, ESTADOS_CORTE } from '../../lib/formato.js';
 import Icon from '../../components/Icon.jsx';
 
 const TONO = { borrador: 'neutro', aprobado: 'alerta', pagado: 'ok' };
 
 export default function Cortes({ d, recargar }) {
-  const admin = d.rol === 'admin';
+  const admin = d.permisos.editar;
+  const pesos = d.$;
   const [nuevo, setNuevo] = useState(false);
   const [error, setError] = useState('');
   const [confirmar, dialogo] = useConfirmar();
@@ -77,7 +78,12 @@ export default function Cortes({ d, recargar }) {
           {!d.pagos.length ? <p className="nota">Todavía no hay pagos registrados.</p> : (
             <table className="tabla">
               <thead><tr><th>Fecha</th><th>Concepto</th><th className="n">Valor</th></tr></thead>
-              <tbody>{d.pagos.map((pg) => <tr key={pg.id}><td>{fecha(pg.fecha)}</td><td>{pg.concepto}{pg.medio && <span className="sub">{pg.medio}</span>}</td><td className="n">{pesos(pg.valor)}</td></tr>)}</tbody>
+              <tbody>{d.pagos.map((pg) => (
+                <tr key={pg.id} className={pg.anulado ? 'anulado' : ''}>
+                  <td>{fecha(pg.fecha)}</td>
+                  <td>{pg.concepto}{pg.medio && <span className="sub">{pg.medio}</span>}{pg.anulado && <span className="sub">Anulado: {pg.motivo_anulacion}</span>}</td>
+                  <td className="n">{pesos(pg.valor)}</td>
+                </tr>))}</tbody>
             </table>
           )}
         </section>
@@ -90,6 +96,7 @@ export default function Cortes({ d, recargar }) {
 }
 
 function NuevoCorte({ abierto, onCerrar, d, onListo }) {
+  const pesos = d.$;
   const [hasta, setHasta] = useState(hoyISO());
   const [obs, setObs] = useState('');
   const [error, setError] = useState('');

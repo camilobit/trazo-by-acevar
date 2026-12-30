@@ -1,9 +1,31 @@
 const fPesos = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+const fDolares = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fNum = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 });
 const fFecha = new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const fFechaCorta = new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
 export const pesos = (n) => (n === null || n === undefined ? '—' : fPesos.format(Math.round(Number(n))).replace(/\s/g, ''));
+
+// Valor en la moneda de la obra. Sin conversiones: COP sin decimales, USD con centavos.
+export function dinero(n, moneda = 'COP') {
+  if (n === null || n === undefined || n === '') return '—';
+  return moneda === 'USD' ? fDolares.format(Number(n)).replace(/\s/g, '\u00a0') : pesos(n);
+}
+export const redondear = (n, moneda = 'COP') => (moneda === 'USD' ? Math.round(Number(n) * 100) / 100 : Math.round(Number(n)));
+export const MONEDAS = { COP: 'Pesos colombianos (COP)', USD: 'Dólares (USD)' };
+export const IDIOMAS = { es: 'Español', en: 'Inglés' };
+export const PAISES = { CO: 'Colombia', US: 'Estados Unidos' };
+export const ROLES = {
+  propietario: 'Propietario', administrador: 'Administrador', director: 'Director de obra',
+  residente: 'Residente', contabilidad: 'Contabilidad', cliente: 'Cliente', soporte: 'Soporte',
+};
+export const ROLES_AYUDA = {
+  propietario: 'Todo, incluido el equipo y los datos de la empresa',
+  administrador: 'Todas las obras y el equipo (menos propietarios)',
+  director: 'Sus obras asignadas: presupuesto, avances, cortes, costos y clientes',
+  residente: 'Sus obras asignadas: avances, bitácora y fotos. No ve precios',
+  contabilidad: 'Todas las obras: pagos, costos e informes. No edita presupuestos',
+};
 export const num = (n) => (n === null || n === undefined ? '—' : fNum.format(Number(n)));
 export const pct = (n) => (n === null || n === undefined ? '—' : `${fNum.format(Number(n))} %`);
 export const fecha = (d) => (d ? fFecha.format(new Date(String(d).slice(0, 10) + 'T00:00:00Z')) : '—');

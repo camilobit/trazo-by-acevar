@@ -11,7 +11,7 @@ export function mensajeDeError(e) {
   if (/duplicate key/i.test(m)) return /slug/.test(m) ? 'Esa dirección web ya la usa otro proyecto.' : 'Ese registro ya existe.';
   if (/violates check constraint/i.test(m)) return 'Revisa los datos: hay un valor que no es válido.';
   if (/violates foreign key/i.test(m)) return 'No se puede borrar: hay registros que dependen de este.';
-  if (/schema must be one of|Invalid schema/i.test(m)) return 'Falta exponer el esquema "obras" en Supabase (Settings > API > Exposed schemas).';
+  if (/schema must be one of|Invalid schema/i.test(m)) return 'Falta exponer el esquema "obras" en Supabase (Integrations > Data API > Exposed schemas).';
   if (/payload too large|exceeded the maximum allowed size|413/i.test(m)) return `El archivo supera el límite de subida (${LIMITE_MB} MB). Usa un enlace externo para videos grandes.`;
   if (/Failed to fetch|NetworkError/i.test(m)) return 'No hay conexión con el servidor. Revisa tu internet.';
   return m;
@@ -41,8 +41,16 @@ export const db = {
     lanzar(error);
     return data;
   },
-  async insertar(tabla, fila) {
-    const { data, error } = await supabase.from(tabla).insert(fila).select().single();
+  // select: columnas que devuelve. En 'items' usa 'id' (el equipo no lee los precios de la tabla).
+  // select = null: no pide la fila de vuelta (para obras nuevas, cuyo permiso de lectura depende
+  // de la misma fila; el id se genera en el navegador).
+  async insertar(tabla, fila, select = '*') {
+    if (select === null) {
+      const { error } = await supabase.from(tabla).insert(fila);
+      lanzar(error);
+      return fila;
+    }
+    const { data, error } = await supabase.from(tabla).insert(fila).select(select).single();
     lanzar(error);
     return data;
   },

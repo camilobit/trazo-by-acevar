@@ -13,73 +13,99 @@ Hosting: **Cloudflare Pages** (gratis). Base de datos y autenticación: **Supaba
 
 ---
 
+## Plataforma multiempresa
+
+Trazo atiende a varias constructoras en una sola base, sin que ninguna vea los datos de otra:
+
+| Nivel | Rol | Qué hace |
+|---|---|---|
+| Plataforma | **Superadministrador** (`public.admins`) | Crea y suspende empresas. **No ve** obras, clientes ni dinero de ninguna, salvo acceso de soporte temporal que le abra el propietario (solo lectura, queda registrado) |
+| Empresa | **Propietario** | Todo: equipo, datos de la empresa, soporte, registro de cambios |
+| | **Administrador** | Todas las obras y el equipo (menos propietarios) |
+| | **Director de obra** | Sus obras asignadas: presupuesto, avances, cortes, costos y acceso de clientes |
+| | **Residente** | Sus obras asignadas: avances, bitácora y fotos. **Nunca recibe precios** |
+| | **Contabilidad** | Todas las obras: pagos, costos e informes. No edita presupuestos |
+| Obra | **Cliente** | Sus obras (puede tener varias, incluso de distintas empresas) |
+
+- Propietario, administrador, contabilidad y superadministrador **deben** usar verificación en dos pasos: sin ella, la base no les entrega ningún dato.
+- Pagos y costos **no se editan ni se borran**: se anulan con motivo y quedan en el historial y en la auditoría.
+- Cada obra tiene **su moneda** (COP o USD, sin conversión) y **su idioma** para el cliente (es o en).
+- La empresa 1 es **Trazo**: sus obras públicas, cifras y solicitudes son las del sitio `trazo.acevargroup.com`.
+
+Todo esto lo hace cumplir la base (`database/02_trazo.sql`), no el panel. `database/tests/trazo.test.sql` lo comprueba (137 pruebas).
+
+---
+
 ## Despliegue paso a paso
 
-### 1. Supabase (proyecto nuevo, solo para Trazo)
+### A. Si ya tienes desplegada la versión anterior (tu caso)
 
-1. Crea el proyecto. Región: `East US (North Virginia)` si vas a vender en Estados Unidos; `South America (São Paulo)` si por ahora es solo Colombia. **La región no se cambia después.**
-2. **SQL Editor**: ejecuta, en este orden, cada archivo completo de `database/`:
-   `01_base.sql` → `02_obras.sql` → `03_seguridad.sql` → `04_publico.sql`.
-3. **Settings → API → Exposed schemas**: agrega `obras` y guarda.
-4. **Authentication → Sign In / Providers → Email**: encendidos **Confirm email** y **Secure email change**.
-5. **Authentication → URL Configuration**:
-   - Site URL: `https://app.trazo.acevargroup.com`
-   - Redirect URLs: `https://app.trazo.acevargroup.com/**` y `https://trazo.acevargroup.com/**`
-6. Copia de **Settings → API** la *Project URL* y la llave **anon / publishable**. La llave *service_role / secret* nunca va en el frontend ni en el repositorio.
+Borra los datos de obras de prueba; **no** borra cuentas de usuario ni tu superadmin.
 
-### 2. Cloudflare Pages: dos proyectos desde este repositorio
+1. Supabase de Trazo → **SQL Editor**, cada archivo completo y en este orden:
+   1. `database/migraciones/00_pasar_a_multiempresa.sql`
+   2. `database/02_trazo.sql`
+   3. `database/03_publico.sql`
+2. Comprueba que quedaste como propietario de Trazo:
+   ```sql
+   select e.nombre, m.rol, u.email from obras.miembros_empresa m
+   join obras.empresas e on e.id = m.empresa_id join auth.users u on u.id = m.user_id;
+   ```
+3. Sube el código a GitHub. Cloudflare recompila el sitio y la app solos.
+4. Entra a la app: te pedirá el código de tu app autenticadora (o activarla si no la tienes).
+5. **Plataforma** → pega de nuevo el *Deploy Hook* de Cloudflare (el anterior se borró con la migración).
+6. Storage: los archivos de prueba en los buckets `obras` y `publico` quedan huérfanos. Bórralos desde Storage si quieres.
 
-En Cloudflare → **Workers & Pages → Create → Pages → Connect to Git**, elige el repositorio y crea **dos** proyectos:
+### B. Instalación desde cero
 
-| | Sitio (`trazo`) | Panel (`trazo-app`) |
-|---|---|---|
-| Framework preset | Astro | Vite (o *None*) |
-| Root directory | *(vacío)* | `panel` |
-| Build command | `npm run build` | `npm run build` |
-| Build output | `dist` | `dist` |
-| Variables | las de `.env.example` + `NODE_VERSION=20` | las de `panel/.env.example` + `NODE_VERSION=20` |
-| Dominio (Custom domains) | `trazo.acevargroup.com` | `app.trazo.acevargroup.com` |
-
-Como el dominio `acevargroup.com` está en la misma cuenta de Cloudflare, al agregar el *custom domain* Cloudflare crea el registro DNS y el certificado solo.
-
-Los encabezados de seguridad viajan en `public/_headers` (sitio) y `panel/public/_headers` (panel). El panel es una SPA: Cloudflare Pages sirve `index.html` en cualquier ruta porque el proyecto no tiene `404.html`.
-
-### 3. Primer administrador
-
-1. Entra a `app.trazo.acevargroup.com` → **Crear cuenta** con tu correo → confirma el correo.
-2. Supabase → SQL Editor, con tu correo:
+1. Proyecto de Supabase (región `East US` si vas a vender en EE. UU.; no se cambia después).
+2. SQL Editor: `database/01_base.sql`.
+3. **Integrations → Data API → Exposed schemas**: agrega `obras`. No actives el acceso automático a tablas nuevas.
+4. Auth: **Confirm email** y **Secure email change** encendidos; Site URL `https://app.trazo.acevargroup.com`; Redirect URLs `https://app.trazo.acevargroup.com/**` y `https://trazo.acevargroup.com/**`; SMTP propio (Resend) para que lleguen los correos.
+5. Crea tu cuenta en la app, confirma el correo y conviértete en superadmin **antes** de `02`:
    ```sql
    insert into public.admins (user_id) select id from auth.users where email = 'tu@correo.com';
    ```
-3. Vuelve a entrar al panel: verás el tablero de obras.
+6. SQL Editor: `database/02_trazo.sql` y `database/03_publico.sql`. Quedas como propietario de la empresa Trazo.
 
-### 4. Publicar proyectos en el sitio
+### Cloudflare Pages: dos proyectos desde este repositorio
 
-El sitio se compila con los proyectos marcados como públicos. Para que el panel pueda pedir una compilación nueva:
+| | Sitio (`trazo`) | App (`trazo-app`) |
+|---|---|---|
+| Framework preset | Astro | Vite |
+| Root directory | *(vacío)* | `panel` |
+| Build command / output | `npm run build` / `dist` | `npm run build` / `dist` |
+| Variables | `.env.example` + `NODE_VERSION=20` | `panel/.env.example` + `NODE_VERSION=20` |
+| Rutas de vigilancia | incluir `*`, excluir `panel/*` y `database/*` | incluir `panel/*` |
+| Dominio | `trazo.acevargroup.com` | `app.trazo.acevargroup.com` |
 
-1. Cloudflare → proyecto **trazo** (el sitio) → *Settings → Builds → Deploy hooks* → crea uno.
-2. Panel → **Ajustes** → pega la dirección (`https://api.cloudflare.com/client/v4/pages/webhooks/deploy_hooks/...`).
-3. En cada obra: **Sitio web** → "Mostrar en el sitio" → **Publicar en el sitio**. Tarda 1 o 2 minutos.
+### Vender Trazo a otra constructora
 
-### 5. Invitar a clientes y residentes
+1. **Plataforma → Nueva empresa**: nombre, país (Colombia: pesos y español; EE. UU.: dólares e inglés) y correo del propietario.
+2. Te muestra un enlace de un solo uso: envíalo al propietario. Crea su cuenta con ese correo, activa la verificación en dos pasos y queda dentro de su empresa.
+3. Él invita a su equipo desde **Equipo** y a sus clientes desde **Clientes** o **Accesos** de cada obra. Tú no administras su gente ni ves sus datos.
 
-En una obra → **Accesos** → *Crear enlace de invitación*. El enlace se muestra **una sola vez**: envíalo por WhatsApp a esa persona. Funciona una vez, solo con una cuenta de ese correo, y vence en 14 días.
+### Invitaciones
+
+Todo acceso (equipo o cliente) es un **enlace de un solo uso** que se muestra una vez, vence en 14 días y solo funciona con una cuenta del correo invitado. La base guarda solo su huella.
 
 ---
 
 ## Seguridad: qué está resuelto y qué falta
 
-Resuelto: permisos por fila en todas las tablas, invitaciones por enlace de un solo uso, límites de archivos (50 MB; sin HTML ni SVG), residentes que no borran evidencia ajena, límite anti-spam del formulario, encabezados de seguridad (CSP, HSTS) y cifras públicas sin datos personales.
+Resuelto: aislamiento por empresa con pruebas, verificación en dos pasos obligatoria para roles con dinero, pagos y costos inmutables con auditoría, precios ocultos al residente (también en la tabla, por permisos de columna), soporte solo con permiso del propietario, invitaciones de un solo uso, límites de archivos, anti-spam del formulario, encabezados de seguridad.
 
-Pendiente para la versión multiempresa de Trazo (antes de venderlo a otras constructoras):
-- Pagos y costos de obra con historial inmutable (hoy se pueden editar).
-- Verificación en dos pasos obligatoria para administradores.
-- El residente todavía ve los precios unitarios del presupuesto.
-- Aislamiento por empresa con pruebas automáticas, moneda y unidades por obra, inglés/español.
+Pendiente:
+- Interfaz en inglés (la base ya guarda el idioma de cada obra; llega con la vista "Mi obra" del cliente).
+- Cobro de planes a las empresas (Stripe en EE. UU., Wompi en Colombia).
+- La fecha "de hoy" de la base usa la hora de Colombia también para obras en EE. UU. (afecta solo el día por defecto de avances y cortes).
+- Respaldos: el plan gratis no los guarda; con clientes pagando, pasa a Pro.
 
 ## Pruebas de la base (desarrolladores)
 
-En un Postgres con un sustituto del esquema `auth` de Supabase: `01_base.sql`, `02_obras.sql`, `tests/obras.test.sql` (74 comprobaciones), luego `03_seguridad.sql`, `04_publico.sql` y `tests/seguridad.test.sql` (25).
+```bash
+PG="psql -h HOST -p PUERTO -U postgres" STUB=database/tests/supabase_stub.sql database/tests/correr.sh
+```
 
 ---
 

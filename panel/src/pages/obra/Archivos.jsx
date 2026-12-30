@@ -9,8 +9,9 @@ const GRUPOS = [['foto', 'Fotos'], ['video', 'Videos'], ['splat', 'Modelos 3D'],
 
 export default function Archivos({ d, recargar }) {
   const { sesion } = useAuth();
-  const admin = d.rol === 'admin';
-  const equipo = admin || d.rol === 'residente';
+  const admin = d.permisos.editar;
+  const equipo = d.permisos.campo;
+  const publica = d.permisos.publicar;
   const [enlace, setEnlace] = useState(false);
   const [error, setError] = useState('');
   const [ocupado, setOcupado] = useState(null);
@@ -27,13 +28,15 @@ export default function Archivos({ d, recargar }) {
       {admin && <>
         <button type="button" className={`icono-b ${m.visible_cliente ? '' : 'apag'}`} disabled={ocupado === m.id} title={m.visible_cliente ? 'Visible para el cliente' : 'Oculto al cliente'} aria-label={m.visible_cliente ? 'Ocultar al cliente' : 'Mostrar al cliente'}
           onClick={() => hacer(m, () => db.actualizar('medios', m.id, { visible_cliente: !m.visible_cliente }))}><Icon name={m.visible_cliente ? 'ojo' : 'ojoNo'} size={16} /></button>
+        {publica && (
         <button type="button" className={`icono-b ${m.publico ? 'on' : 'apag'}`} disabled={ocupado === m.id} title={m.publico ? 'Se muestra en el sitio web' : 'No se muestra en el sitio web'} aria-label={m.publico ? 'Quitar del sitio web' : 'Mostrar en el sitio web'}
           onClick={() => hacer(m, () => cambiarPublico(m, !m.publico))}><Icon name="mundo" size={16} /></button>
+        )}
         <select aria-label="Etiqueta" value={m.etiqueta} disabled={ocupado === m.id} onChange={(e) => hacer(m, () => db.actualizar('medios', m.id, { etiqueta: e.target.value }))}>
           <option value="general">General</option><option value="antes">Antes</option><option value="despues">Después</option><option value="portada">Portada</option>
         </select>
       </>}
-      {(admin || (d.rol === 'residente' && m.subido_por === sesion.user.id)) && (
+      {(admin || (equipo && m.subido_por === sesion.user.id)) && (
         <button type="button" className="icono-b" aria-label="Borrar archivo" disabled={ocupado === m.id}
           onClick={async () => { if (await confirmar(`¿Borrar "${m.titulo || 'este archivo'}"?`, { boton: 'Borrar', peligro: true })) hacer(m, () => borrarMedio(m)); }}><Icon name="borrar" size={16} /></button>
       )}
@@ -48,8 +51,8 @@ export default function Archivos({ d, recargar }) {
             <h2>Subir archivos</h2>
             <Boton icono="enlace" onClick={() => setEnlace(true)}>Agregar enlace de video</Boton>
           </div>
-          <Subidor proyectoId={d.id} esAdmin={admin} onListo={recargar} />
-          {admin && <p className="nota">Para el sitio web usa las etiquetas <b>Antes</b> y <b>Después</b> (comparador), y <b>Portada</b> para la imagen principal. Videos grandes: súbelos a YouTube como "oculto" y agrega el enlace.</p>}
+          <Subidor proyectoId={d.id} esAdmin={publica} onListo={recargar} />
+          {publica && <p className="nota">Para el sitio web usa las etiquetas <b>Antes</b> y <b>Después</b> (comparador), y <b>Portada</b> para la imagen principal. Videos grandes: súbelos a YouTube como "oculto" y agrega el enlace.</p>}
         </section>
       )}
       <Aviso tipo="error" onCerrar={() => setError('')}>{error}</Aviso>
@@ -64,7 +67,7 @@ export default function Archivos({ d, recargar }) {
           </section>
         );
       })}
-      {equipo && <EnlaceExterno proyectoId={d.id} esAdmin={admin} abierto={enlace} onCerrar={() => setEnlace(false)} onListo={recargar} />}
+      {equipo && <EnlaceExterno proyectoId={d.id} esAdmin={publica} abierto={enlace} onCerrar={() => setEnlace(false)} onListo={recargar} />}
       {dialogo}
     </div>
   );

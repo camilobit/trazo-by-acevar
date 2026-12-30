@@ -8,7 +8,7 @@ import Icon from '../../components/Icon.jsx';
 
 export default function Avances({ d, recargar }) {
   const { sesion } = useAuth();
-  const puedeRegistrar = d.rol === 'admin' || d.rol === 'residente';
+  const puedeRegistrar = d.permisos.campo;
   const [f, setF] = useState({ item_id: '', cantidad: '', fecha: hoyISO(), nota: '' });
   const [error, setError] = useState('');
   const [ok, setOk] = useState('');
@@ -40,8 +40,8 @@ export default function Avances({ d, recargar }) {
 
   const puedeBorrar = (a) => {
     const c = a.corte_id && cortes.get(a.corte_id);
-    if (d.rol === 'admin') return !c || c.estado === 'borrador';
-    return d.rol === 'residente' && !a.corte_id && a.registrado_por === sesion.user.id;
+    if (d.permisos.editar) return !c || c.estado === 'borrador';
+    return d.permisos.campo && !a.corte_id && a.registrado_por === sesion.user.id;
   };
 
   async function borrar(a) {
@@ -99,7 +99,7 @@ export default function Avances({ d, recargar }) {
                         </div>
                         <div className="dia__der">
                           {c ? <Insignia tono={c.estado === 'borrador' ? 'neutro' : 'ok'}>Corte {c.numero}, {ESTADOS_CORTE[c.estado].toLowerCase()}</Insignia>
-                            : a.corte_id ? <Insignia>En corte</Insignia> : d.rol !== 'residente' ? <Insignia tono="alerta">Sin cortar</Insignia> : null}
+                            : a.corte_id ? <Insignia>En corte</Insignia> : d.permisos.dinero ? <Insignia tono="alerta">Sin cortar</Insignia> : null}
                           {puedeBorrar(a) && <button type="button" className="icono-b" aria-label="Borrar avance" onClick={() => borrar(a)}><Icon name="borrar" size={16} /></button>}
                         </div>
                       </li>

@@ -390,3 +390,49 @@ input, select, textarea, button { font: inherit; color: inherit; }
 .personas li.con-accion { grid-template-columns: auto 1fr auto auto auto; }
 .personas .b--mini { min-height: 32px; padding: 4px 10px; font-size: 13px; }
 @media (max-width: 520px) { .personas li.con-accion { grid-template-columns: auto 1fr auto; } .personas li.con-accion .b--mini { grid-column: 2 / 3; justify-self: start; } }
+
+/* ───────── Multiempresa (dic. 2026) ───────── */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.lat__emp { display: grid; gap: 2px; padding: 12px 10px 10px; margin-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.lat__emp b { color: #fff; font-size: 14.5px; line-height: 1.25; }
+.lat__emp small { color: #8E9AB2; font-size: 12px; }
+.lat__emp select { width: 100%; background: var(--tinta-2); color: #fff; border: 1px solid var(--tinta-3); border-radius: var(--r); padding: 7px 8px; font-weight: 600; font-size: 14px; }
+.datos-f__t { grid-column: 1 / -1; font-weight: 700; font-size: 13px; color: var(--suave); margin-top: 4px; }
+.datos-f + .datos-f { margin-top: 4px; }
+.marca-c { display: flex; align-items: center; gap: 10px; font: 800 20px/1 var(--f-tit); }
+.caja-c--mfa { max-width: 440px; }
+.codigo-in { width: 100%; font: 600 26px/1 ui-monospace, 'SFMono-Regular', Menlo, monospace; letter-spacing: .35em; text-align: center; padding: 12px; border: 1px solid var(--linea-f); border-radius: var(--r); background: var(--blanco); }
+.qr { display: grid; place-items: center; padding: 10px; background: var(--blanco); border: 1px solid var(--linea); border-radius: var(--r); justify-self: start; }
+.qr img { image-rendering: pixelated; }
+.clave { word-break: break-all; font-family: ui-monospace, Menlo, monospace; }
+.pasos-mfa { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14px; }
+tr.anulado td { color: var(--suave); }
+tr.anulado td.n { text-decoration: line-through; }
+.sub-form { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; margin: 0; padding: 12px; border: 1px dashed var(--linea-f); border-radius: var(--r); background: var(--flexo-c); }
+.buscar { display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid var(--linea-f); border-radius: var(--r); background: var(--blanco); max-width: 460px; }
+.buscar input { flex: 1; border: 0; padding: 10px 0; background: transparent; outline: none; }
+.clientes { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.cliente { display: grid; gap: 10px; }
+.cliente__enc { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+.cliente__enc h2 { font-size: 17px; }
+.cliente__notas { font-size: 13.5px; background: var(--fondo); padding: 8px 10px; border-radius: var(--r); }
+.cliente__obras { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.cliente__obras li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--linea); }
+.cliente__obras li .sub { grid-column: 1; margin: 0; }
+.cliente__obras li > :nth-child(3) { grid-column: 2; grid-row: 1 / span 2; }
+.personas--equipo li { grid-template-columns: auto 1fr auto auto auto auto; }
+.personas--equipo select { padding: 6px 8px; border: 1px solid var(--linea-f); border-radius: var(--r); background: var(--blanco); font-size: 13.5px; }
+.lista-check { list-style: none; margin: 0; padding: 0; display: grid; }
+.lista-check label { display: flex; gap: 12px; align-items: center; padding: 10px 4px; border-bottom: 1px solid var(--linea); cursor: pointer; }
+.lista-check input { width: 20px; height: 20px; accent-color: var(--tinta); }
+.lista-check b { display: block; font-size: 14px; }
+.lista-check small { display: block; color: var(--suave); font-size: 12.5px; }
+.auditoria { list-style: none; margin: 0; padding: 0; display: grid; }
+.auditoria li { display: grid; grid-template-columns: 120px 1fr; gap: 0 12px; padding: 8px 0; border-bottom: 1px solid var(--linea); font-size: 14px; }
+.auditoria time { color: var(--suave); font-size: 12.5px; grid-row: span 2; }
+.auditoria .sub { margin: 0; }
+@media (max-width: 720px) {
+  .personas--equipo li { grid-template-columns: auto 1fr; }
+  .personas--equipo li > :nth-child(n+3) { grid-column: 2; justify-self: start; }
+  .auditoria li { grid-template-columns: 1fr; }
+}

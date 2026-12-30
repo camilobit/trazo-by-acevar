@@ -1,7 +1,7 @@
 -- =====================================================================
 -- Trazo by ACEVAR — 01 · Base
 -- Proyecto de Supabase PROPIO de Trazo (no el de ACEVAR GROUP).
--- Orden: 01_base.sql → 02_obras.sql → 03_seguridad.sql → 04_publico.sql
+-- Orden: 01_base.sql → (tu cuenta de superadmin) → 02_trazo.sql → 03_publico.sql
 -- =====================================================================
 begin;
 
@@ -15,7 +15,8 @@ end $$;
 create or replace function public.hoy() returns date
 language sql stable as $$ select (now() at time zone 'America/Bogota')::date $$;
 
--- Administradores de Trazo: ven y operan todas las obras, incluidos costos y márgenes.
+-- Superadministradores de la plataforma: crean y suspenden empresas. NO ven obras ni
+-- dinero de las empresas (ver 02_trazo.sql). Deben usar verificación en dos pasos.
 create table public.admins (
   user_id uuid primary key references auth.users(id) on delete cascade,
   creado timestamptz not null default now()
@@ -33,5 +34,6 @@ grant execute on function public.hoy(), public.es_admin() to anon, authenticated
 
 commit;
 
--- Primer administrador: crea tu cuenta en el panel (Crear cuenta) y luego ejecuta, con TU correo:
+-- Superadministrador: crea tu cuenta en el panel (Crear cuenta), confirma el correo y ejecuta,
+-- con TU correo, ANTES de 02_trazo.sql (así quedas también como propietario de la empresa Trazo):
 --   insert into public.admins (user_id) select id from auth.users where email = 'tu@correo.com';

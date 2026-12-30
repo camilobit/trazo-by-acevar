@@ -1,4 +1,9 @@
 const R = {
+  lupa: <><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></>,
+  equipo: <><circle cx="9" cy="8.5" r="3" /><path d="M3.5 19.5c0-3 2.5-5 5.5-5s5.5 2 5.5 5" /><circle cx="16.5" cy="9.5" r="2.3" /><path d="M15.5 14.6c2.7-.3 5 1.5 5 4.4" /></>,
+  edificio: <><path d="M4.5 20.5V5A1.5 1.5 0 0 1 6 3.5h7A1.5 1.5 0 0 1 14.5 5v15.5" /><path d="M14.5 9.5h4A1.5 1.5 0 0 1 20 11v9.5M3 20.5h18" /><path d="M8 7.5h3M8 11h3M8 14.5h3" /></>,
+  escudo: <><path d="M12 3.5 5 6v5.5c0 4.3 2.9 7.6 7 9 4.1-1.4 7-4.7 7-9V6l-7-2.5Z" /><path d="m9 12 2 2 4-4" /></>,
+  llave: <><circle cx="8" cy="15" r="3.5" /><path d="M10.5 12.5 19 4M16 7l2.5 2.5M14 9l2 2" /></>,
   tablero: <><rect x="3.5" y="3.5" width="7" height="8" rx="1.5" /><rect x="13.5" y="3.5" width="7" height="5" rx="1.5" /><rect x="13.5" y="11.5" width="7" height="9" rx="1.5" /><rect x="3.5" y="14.5" width="7" height="6" rx="1.5" /></>,
   obra: <><path d="M3.5 20.5h17" /><path d="M5 20.5V10l7-5 7 5v10.5" /><path d="M9.5 20.5v-6h5v6" /></>,
   bandeja: <><path d="M4 13l2.2-7A2 2 0 0 1 8.1 4.5h7.8A2 2 0 0 1 17.8 6L20 13" /><path d="M4 13v4.5A2 2 0 0 0 6 19.5h12a2 2 0 0 0 2-2V13h-5l-1 2h-4l-1-2z" /></>,

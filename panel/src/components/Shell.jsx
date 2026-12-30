@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Link } from '../lib/router.jsx';
+import { Link, navegar } from '../lib/router.jsx';
 import { useAuth } from '../lib/auth.jsx';
 import { MARCA, URL_SITIO } from '../lib/config.js';
+import { ROLES } from '../lib/formato.js';
 import Icon from './Icon.jsx';
 
 export function Sello({ tam = 34 }) {
@@ -15,16 +16,31 @@ export function Sello({ tam = 34 }) {
   );
 }
 
-export default function Shell({ ruta, children }) {
-  const { esAdmin, perfil, sesion, salir, obras } = useAuth();
+// Menú de lo que cada rol puede abrir dentro de una empresa.
+export function menuEmpresa(e) {
+  if (!e) return [];
+  const r = e.rol;
+  const base = `/e/${e.id}`;
+  return [
+    { to: base, t: 'Obras', icono: 'tablero', exacto: true },
+    ['propietario', 'administrador', 'director', 'contabilidad', 'soporte'].includes(r) && { to: `${base}/clientes`, t: 'Clientes', icono: 'persona' },
+    ['propietario', 'administrador'].includes(r) && { to: `${base}/equipo`, t: 'Equipo', icono: 'equipo' },
+    e.es_sitio && ['propietario', 'administrador'].includes(r) && { to: `${base}/solicitudes`, t: 'Solicitudes', icono: 'bandeja' },
+    r === 'propietario' && { to: `${base}/empresa`, t: 'Empresa', icono: 'edificio' },
+  ].filter(Boolean);
+}
+
+export default function Shell({ ruta, empresaActual, children }) {
+  const { perfil, sesion, salir, esSuper, aal, obrasCliente, contextos } = useAuth();
   const [abierto, setAbierto] = useState(false);
-  const items = esAdmin
-    ? [
-        { to: '/admin', t: 'Tablero de obras', icono: 'tablero', activo: ruta === '/admin' || ruta.startsWith('/obra/') },
-        { to: '/admin/solicitudes', t: 'Solicitudes', icono: 'bandeja' },
-        { to: '/admin/ajustes', t: 'Ajustes', icono: 'ajustes' },
-      ]
-    : [{ to: '/obras', t: obras.length === 1 ? 'Mi obra' : 'Mis obras', icono: 'obra', activo: ruta === '/obras' || ruta.startsWith('/obra/') }];
+  const e = empresaActual;
+  const items = [
+    ...menuEmpresa(e),
+    obrasCliente.length > 0 && { to: '/obras', t: obrasCliente.length === 1 ? 'Mi obra' : 'Mis obras', icono: 'obra' },
+    esSuper && aal === 'aal2' && { to: '/plataforma', t: 'Plataforma', icono: 'escudo' },
+    { to: '/cuenta', t: 'Mi cuenta', icono: 'llave' },
+  ].filter(Boolean);
+  const activo = (it) => (it.exacto ? ruta === it.to || (ruta.startsWith('/obra/') && it.to.startsWith('/e/')) : ruta === it.to || ruta.startsWith(`${it.to}/`));
 
   return (
     <div className="app">
@@ -34,10 +50,22 @@ export default function Shell({ ruta, children }) {
       </header>
       <aside className={`lat ${abierto ? 'lat--abierto' : ''}`}>
         <Link to="/" className="marca-p lat__marca"><Sello /><span><b>{MARCA}</b><small>by ACEVAR</small></span></Link>
+        {e && (
+          <div className="lat__emp">
+            {contextos.length > 1 ? (
+              <label>
+                <span className="sr">Empresa</span>
+                <select value={e.id} onChange={(ev) => { setAbierto(false); navegar(`/e/${ev.target.value}`); }}>
+                  {contextos.map((c) => <option key={c.id} value={c.id}>{c.nombre}{c.rol === 'soporte' ? ' (soporte)' : ''}</option>)}
+                </select>
+              </label>
+            ) : <b>{e.nombre}</b>}
+            <small>{ROLES[e.rol] || e.rol}{e.rol === 'soporte' ? ', solo lectura' : ''}</small>
+          </div>
+        )}
         <nav aria-label="Panel">
           {items.map((it) => (
-            <Link key={it.to} to={it.to} onClick={() => setAbierto(false)}
-              className={`lat__i ${(it.activo ?? ruta === it.to) ? 'on' : ''}`}><Icon name={it.icono} />{it.t}</Link>
+            <Link key={it.to} to={it.to} onClick={() => setAbierto(false)} className={`lat__i ${activo(it) ? 'on' : ''}`}><Icon name={it.icono} />{it.t}</Link>
           ))}
         </nav>
         <div className="lat__pie">

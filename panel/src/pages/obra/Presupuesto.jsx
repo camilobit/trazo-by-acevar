@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { db } from '../../lib/api.js';
 import { Boton, Modal, Campo, Aviso, Barra, Vacio, useConfirmar } from '../../components/UI.jsx';
-import { pesos, num, leerNumero } from '../../lib/formato.js';
+import { num, leerNumero } from '../../lib/formato.js';
 import { agrupar, descargarCSV } from '../../lib/calculos.js';
 import Icon from '../../components/Icon.jsx';
 
@@ -9,8 +9,9 @@ const VACIO = { capitulo: '', codigo: '', descripcion: '', unidad: 'm²', cantid
 const UNIDADES = ['m²', 'm', 'm³', 'und', 'gl', 'kg', 'día'];
 
 export default function Presupuesto({ d, recargar }) {
-  const admin = d.rol === 'admin';
-  const conValores = d.rol !== 'residente';
+  const admin = d.permisos.editar;
+  const conValores = d.permisos.dinero;
+  const pesos = d.$;
   const [form, setForm] = useState(null);
   const [importar, setImportar] = useState(false);
   const [error, setError] = useState('');
@@ -91,14 +92,15 @@ export default function Presupuesto({ d, recargar }) {
           </table>
         </div>
       )}
-      {admin && <ItemForm item={form} onCerrar={() => setForm(null)} proyectoId={d.id} orden={d.items.length} modalidad={d.resumen.modalidad} onGuardado={recargar} />}
-      {admin && <Importar abierto={importar} onCerrar={() => setImportar(false)} proyectoId={d.id} orden={d.items.length} onGuardado={recargar} />}
+      {admin && <ItemForm item={form} onCerrar={() => setForm(null)} proyectoId={d.id} orden={d.items.length} modalidad={d.resumen.modalidad} d={d} onGuardado={recargar} />}
+      {admin && <Importar abierto={importar} onCerrar={() => setImportar(false)} proyectoId={d.id} orden={d.items.length} d={d} onGuardado={recargar} />}
       {dialogo}
     </section>
   );
 }
 
-function ItemForm({ item, onCerrar, proyectoId, orden, modalidad, onGuardado }) {
+function ItemForm({ item, onCerrar, proyectoId, orden, modalidad, d, onGuardado }) {
+  const pesos = d.$;
   const [f, setF] = useState(VACIO);
   const [error, setError] = useState('');
   const [ocupado, setOcupado] = useState(false);
@@ -115,7 +117,7 @@ function ItemForm({ item, onCerrar, proyectoId, orden, modalidad, onGuardado }) 
     setError('');
     const fila = {
       capitulo: f.capitulo.trim() || 'General', codigo: f.codigo.trim() || null, descripcion: f.descripcion.trim(), unidad: f.unidad.trim(),
-      cantidad: leerNumero(f.cantidad), vr_mano_obra: Math.round(leerNumero(f.vr_mano_obra) || 0), vr_material: Math.round(leerNumero(f.vr_material) || 0),
+      cantidad: leerNumero(f.cantidad), vr_mano_obra: d.redondear(leerNumero(f.vr_mano_obra) || 0), vr_material: d.redondear(leerNumero(f.vr_material) || 0),
     };
     if (fila.descripcion.length < 2) return setError('Escribe la descripción de la actividad.');
     if (!fila.unidad) return setError('Escribe la unidad.');
@@ -123,7 +125,7 @@ function ItemForm({ item, onCerrar, proyectoId, orden, modalidad, onGuardado }) 
     setOcupado(true);
     try {
       if (item.id) await db.actualizar('items', item.id, fila);
-      else await db.insertar('items', { ...fila, proyecto_id: proyectoId, orden });
+      else await db.insertar('items', { ...fila, proyecto_id: proyectoId, orden }, 'id');
       await onGuardado(); setAbiertoPara(null); onCerrar();
     } catch (e) { setError(e.message); } finally { setOcupado(false); }
   }
@@ -141,8 +143,8 @@ function ItemForm({ item, onCerrar, proyectoId, orden, modalidad, onGuardado }) 
           <datalist id="unidades">{UNIDADES.map((u) => <option key={u} value={u} />)}</datalist>
         </Campo>
         <Campo etiqueta="Cantidad presupuestada"><input value={f.cantidad} onChange={set('cantidad')} inputMode="decimal" /></Campo>
-        <Campo etiqueta="Valor mano de obra por unidad"><input value={f.vr_mano_obra} onChange={set('vr_mano_obra')} inputMode="numeric" /></Campo>
-        <Campo etiqueta="Valor material por unidad" ayuda={modalidad === 'mano_obra' ? 'Déjalo en 0 si el cliente compra los materiales.' : undefined}><input value={f.vr_material} onChange={set('vr_material')} inputMode="numeric" /></Campo>
+        <Campo etiqueta={`Valor mano de obra por unidad (${d.moneda})`}><input value={f.vr_mano_obra} onChange={set('vr_mano_obra')} inputMode="decimal" /></Campo>
+        <Campo etiqueta={`Valor material por unidad (${d.moneda})`} ayuda={modalidad === 'mano_obra' ? 'Déjalo en 0 si el cliente compra los materiales.' : undefined}><input value={f.vr_material} onChange={set('vr_material')} inputMode="decimal" /></Campo>
       </div>
       <p className="nota">Valor unitario: <b>{pesos(vu)}</b>. Total: <b>{pesos(vu * (leerNumero(f.cantidad) || 0))}</b>.</p>
       <Aviso tipo="error">{error}</Aviso>
@@ -151,7 +153,8 @@ function ItemForm({ item, onCerrar, proyectoId, orden, modalidad, onGuardado }) 
 }
 
 // Pegar filas copiadas de Excel o Google Sheets.
-function Importar({ abierto, onCerrar, proyectoId, orden, onGuardado }) {
+function Importar({ abierto, onCerrar, proyectoId, orden, d, onGuardado }) {
+  const pesos = d.$;
   const [texto, setTexto] = useState('');
   const [error, setError] = useState('');
   const [ocupado, setOcupado] = useState(false);
@@ -163,7 +166,7 @@ function Importar({ abierto, onCerrar, proyectoId, orden, onGuardado }) {
       const c = linea.split('\t').map((x) => x.trim());
       if (c.length < 5) { malas.push(n + 1); return; }
       const [capitulo, codigo, descripcion, unidad, cantidad, mo = '0', mat = '0'] = c;
-      const fila = { capitulo: capitulo || 'General', codigo: codigo || null, descripcion, unidad, cantidad: leerNumero(cantidad), vr_mano_obra: Math.round(leerNumero(mo) || 0), vr_material: Math.round(leerNumero(mat) || 0) };
+      const fila = { capitulo: capitulo || 'General', codigo: codigo || null, descripcion, unidad, cantidad: leerNumero(cantidad), vr_mano_obra: d.redondear(leerNumero(mo) || 0), vr_material: d.redondear(leerNumero(mat) || 0) };
       if (!descripcion || !unidad || !(fila.cantidad >= 0) || Number.isNaN(fila.cantidad)) {
         if (n === 0 && Number.isNaN(fila.cantidad)) return; // fila de encabezados
         malas.push(n + 1); return;
@@ -171,7 +174,7 @@ function Importar({ abierto, onCerrar, proyectoId, orden, onGuardado }) {
       filas.push(fila);
     });
     return { filas, malas };
-  }, [texto]);
+  }, [texto, d]);
 
   async function guardar() {
     setError(''); setOcupado(true);

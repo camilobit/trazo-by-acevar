@@ -1,8 +1,7 @@
 import { Link } from '../../lib/router.jsx';
 import { Cargando, Aviso, Boton, useDatos } from '../../components/UI.jsx';
 import { Sello } from '../../components/Shell.jsx';
-import { MARCA } from '../../lib/config.js';
-import { pesos, num, fecha, ESTADOS_CORTE, MODALIDADES } from '../../lib/formato.js';
+import { num, fecha, ESTADOS_CORTE, MODALIDADES } from '../../lib/formato.js';
 import { datosActa, agrupar } from '../../lib/calculos.js';
 import { cargarObra } from './datos.js';
 
@@ -17,6 +16,7 @@ export default function Acta({ id, corteId }) {
   const a = datosActa(corte, d.cortes, d.avances, d.items);
   const pagosCorte = d.pagos.filter((p) => p.corte_id === corte.id);
   const p = d.resumen;
+  const pesos = d.$;
 
   return (
     <div className="acta-p">
@@ -26,7 +26,7 @@ export default function Acta({ id, corteId }) {
       </div>
       <article className="acta">
         <header className="acta__enc">
-          <div className="acta__marca"><Sello tam={40} /><div><b>{MARCA}</b><span>Acta de corte de obra</span></div></div>
+          <div className="acta__marca"><Sello tam={40} /><div><b>{p.empresa_nombre}</b><span>Acta de corte de obra{p.moneda === 'USD' ? ', valores en USD' : ''}</span></div></div>
           <div className="acta__num"><span>Corte</span><b>N.º {corte.numero}</b><span className={`acta__est est-${corte.estado}`}>{ESTADOS_CORTE[corte.estado]}</span></div>
         </header>
         <dl className="acta__datos">
@@ -72,7 +72,7 @@ export default function Acta({ id, corteId }) {
           <p className="acta__nota">Las cantidades corresponden a obra medida en sitio. Los valores unitarios son los del presupuesto aprobado.</p>
         </div>
         <footer className="acta__firmas">
-          <div><span /><b>Ingeniero director de obra</b><small>{MARCA}</small></div>
+          <div><span /><b>Director de obra</b><small>{p.empresa_nombre}</small></div>
           <div><span /><b>Cliente</b><small>{p.cliente_nombre || ''}</small></div>
         </footer>
       </article>

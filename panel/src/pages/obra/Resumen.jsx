@@ -2,18 +2,16 @@ import { Barra, Dato } from '../../components/UI.jsx';
 import Curva from '../../components/Curva.jsx';
 import { Galeria } from '../../components/Medios.jsx';
 import { Link } from '../../lib/router.jsx';
-import { pesos, pct, fecha, hoyISO, num } from '../../lib/formato.js';
-import { curvaS, agrupar } from '../../lib/calculos.js';
+import { pct, fecha, hoyISO, num } from '../../lib/formato.js';
 import Icon from '../../components/Icon.jsx';
 
 export default function Resumen({ d }) {
   const p = d.resumen;
-  const { real, programado } = curvaS(d.avances, d.items, p);
-  const capitulos = agrupar(d.items, 'capitulo').map(([cap, its]) => {
-    const pres = its.reduce((s, i) => s + Number(i.vr_presupuestado), 0);
-    const ej = its.reduce((s, i) => s + Number(i.vr_ejecutado), 0);
-    return { cap, pct: pres ? (ej / pres) * 100 : 0, pres, ej };
-  });
+  const $ = d.$;
+  // Curva y capítulos en porcentaje: los calcula la base, así el residente los ve sin conocer precios.
+  const real = d.indicadores?.curva || [];
+  const programado = p.fecha_inicio && p.fecha_fin_prevista ? [{ fecha: p.fecha_inicio, pct: 0 }, { fecha: p.fecha_fin_prevista, pct: 100 }] : [];
+  const capitulos = (d.indicadores?.capitulos || []).map((c) => ({ cap: c.capitulo, pct: Number(c.pct) }));
   const excedidos = d.items.filter((i) => Number(i.ejecutado) > Number(i.cantidad));
   const diasRest = p.fecha_fin_prevista && p.estado !== 'terminada'
     ? Math.round((new Date(p.fecha_fin_prevista) - new Date(hoyISO())) / 86400000) : null;
@@ -44,11 +42,11 @@ export default function Resumen({ d }) {
 
       {d.dinero && (
         <section className="datos-f">
-          <Dato etiqueta="Presupuesto" valor={pesos(p.presupuestado)} />
-          <Dato etiqueta="Ejecutado" valor={pesos(p.ejecutado)} sub="Cantidad medida × valor unitario" />
-          <Dato etiqueta="Facturado en cortes" valor={pesos(p.facturado)} />
-          <Dato etiqueta="Pagado" valor={pesos(p.pagado)} sub={saldo > 0 ? `Saldo por pagar ${pesos(saldo)}` : 'Al día'} tono={saldo > 0 ? 'alerta' : 'ok'} />
-          {d.rol === 'admin' && <Dato etiqueta="Utilidad" valor={pesos(utilidad)} sub={`Costos reales ${pesos(p.costo)}${Number(p.ejecutado) > 0 ? `, margen ${pct((utilidad / Number(p.ejecutado) * 100).toFixed(1))}` : ''}`} tono={utilidad < 0 ? 'mal' : 'ok'} />}
+          <Dato etiqueta="Presupuesto" valor={$(p.presupuestado)} />
+          <Dato etiqueta="Ejecutado" valor={$(p.ejecutado)} sub="Cantidad medida × valor unitario" />
+          <Dato etiqueta="Facturado en cortes" valor={$(p.facturado)} />
+          <Dato etiqueta="Pagado" valor={$(p.pagado)} sub={saldo > 0 ? `Saldo por pagar ${$(saldo)}` : 'Al día'} tono={saldo > 0 ? 'alerta' : 'ok'} />
+          {d.permisos.costos && <Dato etiqueta="Utilidad" valor={$(utilidad)} sub={`Costos reales ${$(p.costo)}${Number(p.ejecutado) > 0 ? `, margen ${pct((utilidad / Number(p.ejecutado) * 100).toFixed(1))}` : ''}`} tono={utilidad < 0 ? 'mal' : 'ok'} />}
         </section>
       )}
 
@@ -69,11 +67,11 @@ export default function Resumen({ d }) {
         </section>
       </div>
 
-      {d.rol === 'admin' && excedidos.length > 0 && (
+      {d.permisos.editar && excedidos.length > 0 && (
         <section className="tarjeta tarjeta--alerta">
           <h2><Icon name="alerta" /> Ítems por encima de lo presupuestado</h2>
           <ul className="lista-simple">
-            {excedidos.map((i) => <li key={i.id}>{i.descripcion}: {num(i.ejecutado)} de {num(i.cantidad)} {i.unidad} (+{pesos((Number(i.ejecutado) - Number(i.cantidad)) * Number(i.vr_unitario))})</li>)}
+            {excedidos.map((i) => <li key={i.id}>{i.descripcion}: {num(i.ejecutado)} de {num(i.cantidad)} {i.unidad} (+{$((Number(i.ejecutado) - Number(i.cantidad)) * Number(i.vr_unitario))})</li>)}
           </ul>
           <p className="nota">Avísale al cliente y acuerda la mayor cantidad antes de incluirla en el próximo corte.</p>
         </section>
